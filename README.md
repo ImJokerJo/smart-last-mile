@@ -2,6 +2,10 @@
 
 One web app, five modules (F1-F5). AI tools: read `AGENTS.md` and `CONTRACT.md` first.
 
+![Architecture](docs/SLM_Architecture.png)
+
+Editable source: `docs/SLM_Architecture.drawio` (draw.io).
+
 ## Run locally
 ```
 npm install
