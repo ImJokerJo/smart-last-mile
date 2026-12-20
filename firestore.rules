@@ -1,0 +1,51 @@
+rules_version = '2';
+// One rules file for the whole app. Integrator merges each module's block.
+// Default: everything not matched below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function isAdmin() { return signedIn() && role() == 'admin'; }
+    function hasRole(roles) { return signedIn() && role() in roles; }
+
+    // ---------- shared: users + roles ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Self sign-up can only create a commuter.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'commuter'
+        && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt']);
+      // Users cannot change their own role; admins can set any valid role.
+      allow update: if isAdmin()
+        && request.resource.data.role in ['commuter', 'dispatcher', 'admin'];
+      allow delete: if isAdmin();
+    }
+
+    // ---------- F1 (8a) ----------
+    // Written only by the ingest job (Admin SDK bypasses rules); everyone signed in can read.
+    match /f1_vehiclePositions/{id} { allow read: if signedIn(); }
+    match /f1_feedPolls/{id} {
+      allow read: if isAdmin();
+      match /ingestionIssues/{seq} { allow read: if isAdmin(); }
+    }
+    match /f1_routes/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f1_trips/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+      match /stopTimes/{seq} { allow read: if signedIn(); allow write: if isAdmin(); }
+    }
+    // Audit trail: admins create edits, nobody changes or deletes them.
+    match /f1_timetableEdits/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.ADM_ID == request.auth.uid
+        && request.resource.data.TE_FieldChanged is string
+        && request.resource.data.TE_NewValue is string
+        && request.resource.data.TE_NewValue.size() <= 200;
+    }
+
+    // ---------- F2 (8b), F3 (8c), F4 (8d), F5 (8e) ----------
+    // Each subgroup sends its block here, one match per collection named in CONTRACT.md.
+  }
+}

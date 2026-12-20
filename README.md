@@ -1,0 +1,27 @@
+# Smart Last Mile (Team 8, KQC7017)
+
+One web app, five modules (F1-F5). AI tools: read `AGENTS.md` and `CONTRACT.md` first.
+
+## Run locally
+```
+npm install
+npm run dev          # http://localhost:5173
+npm run test:rules   # Firestore rules tests (needs Java 11+)
+```
+
+## One-time setup (integrator)
+1. Firebase Console: create project, add a Web app, copy its config into `src/shared/firebase.js`.
+2. Firebase Console: Authentication > Sign-in method > enable Email/Password. Firestore > Create database (production mode).
+3. Deploy rules: `npx firebase login` then `npx firebase deploy --only firestore:rules --project <project-id>`.
+4. Make yourself admin: Firestore > `users/<your uid>` > set `role` to `admin`.
+5. GitHub: Settings > Pages > Source = GitHub Actions. Settings > Branches > protect `main` (require PR + CI check).
+6. Firebase Console: Authentication > Settings > Authorized domains > add `<user>.github.io`.
+
+## Modules
+| Folder | Module | Owners |
+|---|---|---|
+| `src/modules/f1` | F1 Acquire Transport Data | 8a Kan Yip Phang, Ruan Xinyi |
+| `src/modules/f2` | F2 Validate Information | 8b Yu Gefei, Deng Kaihua |
+| `src/modules/f3` | F3 Detect Disruption | 8c Liu Ruiying, Xie Qinsheng |
+| `src/modules/f4` | F4 Generate Journey Plan | 8d Xu Mingyue, Sun Manjia |
+| `src/modules/f5` | F5 Communicate Action Guidance | 8e Peng Kan |

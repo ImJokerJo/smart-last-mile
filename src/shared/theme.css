@@ -1,0 +1,18 @@
+/* Shared look for all modules. Change colours here only (integrator). */
+:root { --brand: #1f3864; --accent: #c0392b; --bg: #f6f7f9; --card: #fff; --text: #1d1d1f; --muted: #666; font-family: system-ui, Arial, sans-serif; color: var(--text); background: var(--bg); }
+body { margin: 0; }
+header { background: var(--brand); color: #fff; padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+header a { color: #fff; text-decoration: none; padding: 0.25rem 0.5rem; border-radius: 4px; }
+header a.active { background: rgba(255,255,255,0.2); }
+header .brand { font-weight: 700; margin-right: auto; }
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+.card { background: var(--card); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+label { display: block; margin: 0.5rem 0; }
+input, select, textarea { display: block; width: 100%; max-width: 360px; padding: 0.5rem; box-sizing: border-box; }
+button { background: var(--brand); color: #fff; border: 0; border-radius: 4px; padding: 0.5rem 1rem; cursor: pointer; }
+.row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.error { color: var(--accent); }
+.muted { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.4rem; border-bottom: 1px solid #ddd; }
+@media (max-width: 600px) { th, td { font-size: 0.85rem; } }
