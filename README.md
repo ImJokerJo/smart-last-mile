@@ -2,6 +2,8 @@
 
 One web app, five modules (F1-F5). AI tools: read `AGENTS.md` and `CONTRACT.md` first.
 
+**New to AI coding? Start here:** [docs/AI-GUIDE.md](docs/AI-GUIDE.md) (中文: [docs/AI-GUIDE_ZH.md](docs/AI-GUIDE_ZH.md))
+
 ![Architecture](docs/SLM_Architecture.png)
 
 Editable source: `docs/SLM_Architecture.drawio` (draw.io).
