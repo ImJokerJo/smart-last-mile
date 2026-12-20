@@ -4,6 +4,8 @@ One web app, five modules (F1-F5). AI tools: read `AGENTS.md` and `CONTRACT.md` 
 
 **New to AI coding? Start here:** [docs/AI-GUIDE.md](docs/AI-GUIDE.md) (中文: [docs/AI-GUIDE_ZH.md](docs/AI-GUIDE_ZH.md))
 
+**完全不知道从哪里开始？** 复制 [docs/HELP-PROMPT_ZH.md](docs/HELP-PROMPT_ZH.md) 里的提示词，粘贴到 ChatGPT 或豆包，它会一步步带你。
+
 ![Architecture](docs/SLM_Architecture.png)
 
 Editable source: `docs/SLM_Architecture.drawio` (draw.io).
