@@ -21,7 +21,7 @@ export function sampleData(now = Date.now()) {
 
   // [trip, route, minutes from now that it leaves the first stop]
   for (const [TRP_ID, RTE_ID, start] of [[T1, 'SAMPLE_T789', -20], [T2, 'SAMPLE_T789', -5], [T3, 'SAMPLE_T815', -10]]) {
-    out[`f1_trips/${TRP_ID}`] = { TRP_ID, RTE_ID, TRP_ServiceID: 'SAMPLE_DAILY', TRP_DirectionID: 0, TRP_Headsign: 'Sample Faculty Stop' }
+    out[`f1_trips/${TRP_ID}`] = { TRP_ID, RTE_ID, TRP_ServiceID: 'SAMPLE_DAILY', TRP_DirectionID: 0, TRP_Headsign: 'Sample Faculty Stop', TRP_HeadwayMin: RTE_ID === 'SAMPLE_T789' ? 15 : null }
     stops.forEach(([ST_StopID, ST_StopName, ST_StopLat, ST_StopLon], i) => {
       out[`f1_trips/${TRP_ID}/stopTimes/${i + 1}`] = {
         TRP_ID, ST_Sequence: i + 1, ST_StopID, ST_StopName, ST_StopLat, ST_StopLon,
@@ -53,10 +53,10 @@ export function sampleData(now = Date.now()) {
     }
   }
 
-  const status = `${T1}_${day}`
+  const status = `${T1}_SAMPLE_BUS1_${day}`
   out[`f2_validatedServiceStatuses/${status}`] = {
-    Status_ID: status, Service_Key: T1, RTE_ID: 'SAMPLE_T789', TRP_ID: T1, VEH_ID: 'SAMPLE_BUS1', Last_Stop_Seq: 1, Observed_At: ago(1),
-    Status_Label: 'live', Selected_Source_Type: 'vehicle position', Confidence_Band: 'high', Effective_At: ago(1), Published_At: ago(0), Resolution_ID: null,
+    Status_ID: status, Service_Key: status, RTE_ID: 'SAMPLE_T789', TRP_ID: T1, VEH_ID: 'SAMPLE_BUS1', Last_Stop_Seq: 1, Observed_At: ago(1),
+    Status_Label: 'single-source', Selected_Source_Type: 'vehicle position', Confidence_Band: 'high', Effective_At: ago(1), Published_At: ago(0), Resolution_ID: null,
   }
   out['f2_sourceTrustRules/SAMPLE_RULE1'] = {
     Rule_ID: 'SAMPLE_RULE1', Source_Type: 'vehicle position', Priority_Rank: 1, Reliability_Weight: 0.9, Freshness_Window: 120,
