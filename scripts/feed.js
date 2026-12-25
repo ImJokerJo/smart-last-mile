@@ -36,7 +36,7 @@ export function checkFeed(feed, { routes, trips, now }) {
     const matched = trips.has(TRP_ID)
     if (!matched) issues.push({ II_VehicleRef: VEH_ID, II_IssueType: 'unmatched trip', II_MissingFields: '' }) // E2
     positions.push({
-      VEH_ID, VP_FeedTimestamp: v.timestamp, TRP_ID, VP_Latitude: v.position.latitude, VP_Longitude: v.position.longitude,
+      VEH_ID, VP_FeedTimestamp: v.timestamp, TRP_ID, RTE_ID: route, VP_Latitude: v.position.latitude, VP_Longitude: v.position.longitude,
       VP_Bearing: v.position.bearing ?? null, VP_Speed: v.position.speed ?? null, VP_MatchStatus: matched ? 'matched' : 'unmatched trip',
     })
   }

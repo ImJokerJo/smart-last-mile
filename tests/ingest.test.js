@@ -21,7 +21,7 @@ test('reads a real protobuf feed over HTTP and keeps only monitored routes', asy
   const base = `http://127.0.0.1:${server.address().port}`
   try {
     const r = checkFeed(await fetchFeed(`${base}/ok`), known)
-    assert.deepEqual(r.positions.map((p) => [p.VEH_ID, p.VP_MatchStatus]), [['A', 'matched'], ['B', 'unmatched trip']])
+    assert.deepEqual(r.positions.map((p) => [p.VEH_ID, p.RTE_ID, p.VP_MatchStatus]), [['A', 'R1', 'matched'], ['B', 'R1', 'unmatched trip']])
     assert.equal(r.positions[0].VP_FeedTimestamp, t)
     assert.equal(r.completeness, 100)
     await assert.rejects(fetchFeed(`${base}/busy`), /429/)

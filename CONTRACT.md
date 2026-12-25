@@ -19,7 +19,7 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 ### F1 (8a)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
-| D1 Vehicle Positions | `f1_vehiclePositions` | VEH_ID, VP_FeedTimestamp, FP_ID, TRP_ID, VP_Latitude, VP_Longitude, VP_Bearing, VP_Speed, VP_ReceivedAt, VP_SourceLabel, VP_MatchStatus | `VEH_ID_VP_FeedTimestamp` | ingest job | F2 |
+| D1 Vehicle Positions | `f1_vehiclePositions` | VEH_ID, VP_FeedTimestamp, FP_ID, TRP_ID, RTE_ID+, VP_Latitude, VP_Longitude, VP_Bearing, VP_Speed, VP_ReceivedAt, VP_SourceLabel, VP_MatchStatus | `VEH_ID_VP_FeedTimestamp` | ingest job | F2 |
 | D2 Timetables | `f1_routes` | RTE_ID, OPR_ID, RTE_ShortName, RTE_LongName, RTE_IsMonitored | `RTE_ID` | admin | all modules |
 | D2 | `f1_trips` | TRP_ID, RTE_ID, TRP_ServiceID, TRP_DirectionID, TRP_Headsign, TRP_HeadwayMin+ | `TRP_ID` | admin | all modules |
 | D2 | `f1_trips/{TRP_ID}/stopTimes` | TRP_ID, ST_Sequence, ST_StopID, ST_StopName, ST_StopLat, ST_StopLon, ST_ArrivalTime, ST_DepartureTime | `ST_Sequence` | admin | all modules |

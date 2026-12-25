@@ -37,8 +37,8 @@ export function sampleData(now = Date.now()) {
   ]) {
     // Fixed id (not VEH_ID_VP_FeedTimestamp) so reseeding overwrites.
     out[`f1_vehiclePositions/${VEH_ID}`] = {
-      VEH_ID, VP_FeedTimestamp: ago(min), FP_ID: 'SAMPLE_POLL', TRP_ID, VP_Latitude: stops[stop][2], VP_Longitude: stops[stop][3],
-      VP_Bearing: 90, VP_Speed: 20, VP_ReceivedAt: ago(min), VP_SourceLabel: 'sample', VP_MatchStatus,
+      VEH_ID, VP_FeedTimestamp: ago(min), FP_ID: 'SAMPLE_POLL', TRP_ID, RTE_ID: out[`f1_trips/${TRP_ID}`]?.RTE_ID ?? 'SAMPLE_T789', VP_Latitude: stops[stop][2], VP_Longitude: stops[stop][3],
+      VP_Bearing: 90, VP_Speed: 6, VP_ReceivedAt: ago(min), VP_SourceLabel: 'sample', VP_MatchStatus,
     }
   }
 
