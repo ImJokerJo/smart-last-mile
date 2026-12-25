@@ -1,7 +1,7 @@
 // F1 Acquire Transport Data - owned by 8a Kan Yip Phang, Ruan Xinyi. Collections: see CONTRACT.md.
 import { Link, Route, Routes } from 'react-router-dom'
 import { useAuth } from '../../shared/auth'
-import Timetable from './Timetable'
+import Timetable from './Timetable.jsx' // with .jsx: on Windows './Timetable' also matches timetable.js
 
 export default function Module() {
   const { user, loading } = useAuth()
