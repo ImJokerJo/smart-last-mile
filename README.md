@@ -14,13 +14,15 @@ Editable source: `docs/SLM_Architecture.drawio` (draw.io).
 ```
 npm install
 npm run dev          # http://localhost:5173
+npm run dev:local    # same app on a local test database with sample data (needs Java 21; not for Codespaces)
+                     # sign in as admin@example.com, dispatcher@example.com or commuter@example.com, password: password
 npm run test:rules   # Firestore rules tests (needs Java 11+)
 ```
 
 ## One-time setup (integrator)
 1. Firebase Console: create project, add a Web app, copy its config into `src/shared/firebase.js`.
 2. Firebase Console: Authentication > Sign-in method > enable Email/Password. Firestore > Create database (production mode).
-3. Deploy rules: `npx firebase login` then `npx firebase deploy --only firestore:rules --project <project-id>`.
+3. Deploy rules and indexes: `npx firebase login` then `npx firebase deploy --only firestore --project <project-id>`. Repeat after every merge that changes `firestore.rules` or `firestore.indexes.json`.
 4. Make yourself admin: after steps 1-3, open the app > **Account** > **Create account** (this creates your `users` record). Then Firebase Console > Firestore > `users` > your record > set `role` to `admin` and reload the app. Give teammates test roles the same way.
 5. GitHub: Settings > Pages > Source = GitHub Actions. Settings > Branches > protect `main` (require PR + CI check).
 6. Firebase Console: Authentication > Settings > Authorized domains > add `<user>.github.io`.
