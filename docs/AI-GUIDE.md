@@ -17,13 +17,18 @@ ChatGPT or Doubao **writes** the code; you **paste** it into the repo, **check**
 ### A2. Codespaces (edit and run the app in your browser, no installs)
 1. Open https://github.com/ImJokerJo/smart-last-mile
 2. Green **Code** button > **Codespaces** tab > **Create codespace on main**. A VS Code window opens in your browser.
-3. In the terminal at the bottom, run:
+3. **Make your own branch first.** Bottom-left, click `main` > **Create new branch** > `f2-yourname`. Check the bottom-left now shows your branch, not `main`.
+4. In the terminal at the bottom, run:
    ```
    npm install
    npm run dev
    ```
-4. A pop-up says "port 5173 is available" > **Open in Browser**. That is your private preview of the app.
-5. Next time: github.com > your profile > **Codespaces** > open the same one. (Free plan has monthly hours; **stop** the codespace when done.)
+5. A pop-up says "port 5173 is available" > **Open in Browser**. That is your private preview of the app.
+6. Next time: github.com > your profile > **Codespaces** > open the same one. (Free plan has monthly hours; **stop** the codespace when done.)
+
+### A2b. Your test account
+1. In the preview, open **Account** > enter an email and a password you use nowhere else > **Create account**. New accounts are always `commuter`.
+2. Need `dispatcher` or `admin` to test your screens? Send Desmond that email and the role. When he confirms, reload the page.
 
 ### A3a. ChatGPT: make a Project
 1. chatgpt.com > left sidebar > **New project** > name it `Smart Last Mile F2` (your module).
@@ -63,6 +68,8 @@ How to work with me:
 
 ## Part B. Daily loop (repeat for each feature)
 
+**Start of each day, get the team's latest code.** In the terminal: `git pull origin main`, then `npm install`. If CONTRACT.md or AGENTS.md changed, upload the new copy to your AI.
+
 | Step | You do | Prompt to paste |
 |---|---|---|
 | 1 Plan | Pick ONE small thing from your Figma screen | "Here is my Figma screen [image]. List the smallest steps to build it. Don't write code yet." |
@@ -76,10 +83,13 @@ How to work with me:
 **Stuck after 3 tries?** Start a NEW chat in the same project/agent: "Summary: I'm building X, I tried Y, the error is Z. Here is the file." Long chats make the AI confused.
 
 ## Part C. Getting your work onto the live site
-1. Always work on your own branch: in Codespaces bottom-left branch name > **Create new branch** > `f2-yourname`.
+1. Check bottom-left: you must be on your own branch (step A2.3), never `main`.
 2. When a feature works: GitHub repo page > **Compare & pull request** > describe what you built > **Create pull request**.
 3. Wait for the green tick (CI: build + security-rules tests). Red cross? Open it, copy the error to your AI (Part B 5b).
 4. Green: click **Merge**. The live site updates in about 2 minutes.
+5. After a merge, start the next feature on a new branch: switch to `main`, pull, then create `f2-yourname-2`.
+
+**"Missing or insufficient permissions"?** Your collection has no security rule yet, or your account has the wrong role. Don't edit `firestore.rules`. Write in your pull request description: the collection name, who may read it, who may write it, and any limits on the fields. Desmond adds the rule, tests it and tells you when it is live.
 
 ## Part D. Rules that save you (vibe-coding best practice)
 - **Small steps beat big prompts.** "Build my whole module" = broken code you can't fix.

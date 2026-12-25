@@ -21,9 +21,10 @@ npm run test:rules   # Firestore rules tests (needs Java 11+)
 1. Firebase Console: create project, add a Web app, copy its config into `src/shared/firebase.js`.
 2. Firebase Console: Authentication > Sign-in method > enable Email/Password. Firestore > Create database (production mode).
 3. Deploy rules: `npx firebase login` then `npx firebase deploy --only firestore:rules --project <project-id>`.
-4. Make yourself admin: Firestore > `users/<your uid>` > set `role` to `admin`.
+4. Make yourself admin: after steps 1-3, open the app > **Account** > **Create account** (this creates your `users` record). Then Firebase Console > Firestore > `users` > your record > set `role` to `admin` and reload the app. Give teammates test roles the same way.
 5. GitHub: Settings > Pages > Source = GitHub Actions. Settings > Branches > protect `main` (require PR + CI check).
 6. Firebase Console: Authentication > Settings > Authorized domains > add `<user>.github.io`.
+7. GitHub: Settings > Collaborators > invite each teammate, after `main` is protected (step 5).
 
 ## Sample data (integrator)
 Made-up records so every module can be built before the live feed runs. All ids start with `SAMPLE_`.

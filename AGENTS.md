@@ -15,7 +15,7 @@ Stack: React 18 + Vite, react-router-dom (HashRouter), Firebase Auth + Firestore
 6. Roles are exactly: `commuter`, `dispatcher`, `admin`.
 
 ## Every module must have (assignment requirements)
-- Create / read / update / delete on its own collections.
+- Create / read / update / delete on its own main data. Logs and audit trails are not edited or deleted. If CONTRACT.md says something different from this file, CONTRACT.md wins.
 - A realtime view using Firestore `onSnapshot`.
 - An **Export CSV** button (`exportCsv`).
 - Its Part 2 use case main flow **and** its alternative/exception flows, with clear on-screen feedback (success, error, empty, loading).
@@ -24,7 +24,7 @@ Stack: React 18 + Vite, react-router-dom (HashRouter), Firebase Auth + Firestore
 - Concurrent edits to the same document use `runTransaction`.
 
 ## Security
-- Writes require login. Validate input in the form and in your rules block (types, lengths).
+- Writes require login. Validate input in the form. Describe the rule your collection needs (who reads, who writes, types, lengths) in the PR description; the integrator adds it to `firestore.rules` and deploys it.
 - No secrets in `src/`. (The Firebase web config is public by design; protection comes from `firestore.rules`.)
 - Never use `dangerouslySetInnerHTML` or `eval`.
 - Before opening a PR, review your diff against the OWASP Top 10 and say what you checked.
