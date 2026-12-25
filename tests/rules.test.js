@@ -17,11 +17,13 @@ before(async () => {
 })
 after(() => env.cleanup())
 
-const as = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore()
+const as = (uid, token) => (uid ? env.authenticatedContext(uid, token) : env.unauthenticatedContext()).firestore()
 
 test('new user can only sign up as commuter', async () => {
-  await assertSucceeds(setDoc(doc(as('new1'), 'users/new1'), { email: 'n@x', role: 'commuter' }))
-  await assertFails(setDoc(doc(as('new2'), 'users/new2'), { email: 'n@x', role: 'admin' }))
+  const signUp = (email, role) => setDoc(doc(as('new1', { email: 'n@x' }), 'users/new1'), { email, role })
+  await assertFails(signUp('n@x', 'admin'))
+  await assertFails(signUp('a@x', 'commuter')) // someone else's email
+  await assertSucceeds(signUp('n@x', 'commuter'))
 })
 
 test('commuter cannot promote self; admin can', async () => {
@@ -63,6 +65,12 @@ test('reports: file your own, with an honest source and unverified', async () =>
   await assertFails(add('com2', 'R3', { Reporter_ID: 'dsp1' }))
   await assertFails(add('com2', 'R3', { Comment: 'x'.repeat(501) }))
   await assertFails(add('com2', 'R3', { surprise: 1 }))
+  await assertFails(add('com2', 'R3', { Disposition: 'accepted' }))
+  await assertFails(add('com2', 'R3', { RTE_ID: '' }))
+  await assertFails(add('com2', 'R3', { STP_ID: { a: 1 } }))
+  await assertFails(add('com2', 'R3', { Raw_Reference: 'x'.repeat(201) }))
+  await assertFails(add('com2', 'R3', { Observed_At: Timestamp.fromMillis(Date.now() + 10 * 60000) }))
+  await assertSucceeds(add('com2', 'R3', { STP_ID: 'S1', TRP_ID: 'T1', Location: '3.11,101.66', Observed_At: Timestamp.fromMillis(Date.now() + 3000) }))
 })
 
 test('reports: private to reporter and admin; locked once checked', async () => {
@@ -87,6 +95,14 @@ test('F2-F4: published data is readable when signed in, internal data is admin o
     await assertFails(getDoc(doc(as(null), `${c}/x`)))
     await (published.includes(c) ? assertSucceeds : assertFails)(getDoc(doc(as('com2'), `${c}/x`)))
   }
+})
+
+test('audit logs cannot be deleted, and a conflict decision cannot be changed', async () => {
+  const add = (path) => setDoc(doc(as('admin1'), path), { a: 1 })
+  await add('f2_conflictResolutions/log'), await add('f3_detectionCycles/log')
+  await assertFails(updateDoc(doc(as('admin1'), 'f2_conflictResolutions/log'), { a: 2 }))
+  await assertSucceeds(updateDoc(doc(as('admin1'), 'f3_detectionCycles/log'), { a: 2 }))
+  for (const c of ['f2_conflictResolutions', 'f3_detectionCycles']) await assertFails(deleteDoc(doc(as('admin1'), `${c}/log`)))
 })
 
 test('trip logs stay closed until 8a decides scope', async () => {

@@ -15,6 +15,7 @@ service cloud.firestore {
       // Self sign-up can only create a commuter.
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.role == 'commuter'
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasOnly(['email', 'role', 'createdAt']);
       // Users cannot change their own role; admins can set any valid role.
       allow update: if isAdmin()
@@ -51,18 +52,24 @@ service cloud.firestore {
       allow read: if mine() || isAdmin();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['Report_ID', 'Reporter_ID', 'RTE_ID', 'STP_ID', 'TRP_ID',
-             'Raw_Reference', 'Location', 'Problem_Type', 'Observed_At', 'Received_At', 'Disposition', 'Reason',
-             'Freshness', 'Verification', 'Comment', 'Event_Status', 'Event_At', 'Delay_Band', 'Event_Reason', 'Source_Type'])
+             'Raw_Reference', 'Location', 'Problem_Type', 'Observed_At', 'Received_At', 'Verification', 'Comment', 'Event_Status', 'Event_At', 'Delay_Band', 'Event_Reason', 'Source_Type'])
         && request.resource.data.Report_ID == id
         && request.resource.data.Reporter_ID == request.auth.uid
         && request.resource.data.Source_Type == {'commuter': 'commuter', 'dispatcher': 'dispatcher', 'admin': 'official'}[role()]
         && request.resource.data.Verification == 'unverified'
         && request.resource.data.Received_At == request.time
         && request.resource.data.Observed_At is timestamp
-        && request.resource.data.Observed_At <= request.time
-        && request.resource.data.RTE_ID is string && request.resource.data.RTE_ID.size() <= 64
+        && request.resource.data.Observed_At <= request.time + duration.value(5, 'm') // phone clocks can run fast
+        && request.resource.data.RTE_ID is string && request.resource.data.RTE_ID.size() > 0 && request.resource.data.RTE_ID.size() <= 64
+        && shortText('STP_ID') && shortText('TRP_ID') && shortText('Location') && shortText('Raw_Reference')
+        && shortText('Event_Status') && shortText('Delay_Band') && shortText('Event_Reason')
+        && request.resource.data.get('Event_At', request.time) is timestamp
         && request.resource.data.Problem_Type is string && request.resource.data.Problem_Type.size() <= 50
         && validComment();
+      // Optional field: absent, or text of at most 200 characters.
+      function shortText(field) {
+        return request.resource.data.get(field, '') is string && request.resource.data.get(field, '').size() <= 200;
+      }
       function validComment() {
         return request.resource.data.get('Comment', '') is string
           && request.resource.data.get('Comment', '').size() <= 500;
@@ -80,7 +87,7 @@ service cloud.firestore {
 
     // ---------- F2 (8b) ----------
     match /f2_validatedServiceStatuses/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
-    match /f2_conflictResolutions/{id} { allow read, write: if isAdmin(); }
+    match /f2_conflictResolutions/{id} { allow read, create: if isAdmin(); } // audit log
     match /f2_conflictEvidences/{id} { allow read, write: if isAdmin(); }
     match /f2_sourceTrustRules/{id} { allow read, write: if isAdmin(); }
 
@@ -89,7 +96,7 @@ service cloud.firestore {
     match /f3_disruptionTypes/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
     match /f3_externalEvents/{id} { allow read, write: if isAdmin(); }
     match /f3_eventRouteImpacts/{id} { allow read, write: if isAdmin(); }
-    match /f3_detectionCycles/{id} { allow read, write: if isAdmin(); }
+    match /f3_detectionCycles/{id} { allow read, create, update: if isAdmin(); } // log; update only to close a running cycle
     match /f3_deviationObservations/{id} { allow read, write: if isAdmin(); }
     match /f3_confirmationRules/{id} { allow read, write: if isAdmin(); }
     match /f3_reportClusters/{id} { allow read, write: if isAdmin(); }
