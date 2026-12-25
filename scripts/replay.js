@@ -11,7 +11,7 @@ const feed = (now, ...entity) => ({ header: { timestamp: Math.floor(now) }, enti
 export const replayFeeds = [
   (now) => feed(now, bus(1, T1, now), bus(2, T2, now)), // main flow
   (now) => feed(now, bus(1, T1, now), bus(2, 'SAMPLE_UNKNOWN', now)), // E2: unmatched trip
-  (now) => feed(now, bus(1, T1, now), bus(2, T2, now, { position: { latitude: 3.116 } })), // Alt 1.1 and 2.1: no longitude, 50% complete
+  (now) => feed(now, bus(1, T1, now), bus(2, T2, now, { vehicle: {} })), // Alt 1.1 and 2.1: no vehicle ID, 50% complete
   () => { throw new Error('replayed connection failure') }, // E1, three in a row
   (now) => feed(now - 300, bus(1, T1, now)),
   () => { throw new Error('replayed connection failure') },

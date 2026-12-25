@@ -12,7 +12,7 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 7. **The free plan is shared: 20,000 writes and 50,000 reads a day for the whole team.** The live feed runs only for tests and demos. Overwrite current records instead of adding new ones, and put `where` and `limit` on every listener.
 8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f3_detectionCycles`) are exempt from "update/delete".
 
-`+` marks a field or change added to what the subgroup sent, usually because another module needs it. Timestamps are Firestore timestamps. `Source_Type` in a report is `commuter`, `dispatcher` or `official`, and must match the role of the person filing it; `Verification` starts as `unverified`.
+`+` marks a field or change added to what the subgroup sent, usually because another module needs it. Timestamps are Firestore timestamps. In a report, an admin sets Disposition, Reason, Freshness and any Verification other than `unverified`; the reporter cannot. `Source_Type` in a report is `commuter`, `dispatcher` or `official`, and must match the role of the person filing it; `Verification` starts as `unverified`.
 
 ## Collections
 

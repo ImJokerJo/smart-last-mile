@@ -18,12 +18,23 @@ test('sample data uses only collections and fields named in CONTRACT.md', () => 
   }
 })
 
+test('a trip that runs past midnight keeps counting: 24:05, not 00:05', () => {
+  const d = sampleData(Date.parse('2026-12-25T23:58:00+08:00'))
+  const at = (n) => d[`f1_trips/SAMPLE_T789_2/stopTimes/${n}`].ST_ArrivalTime
+  assert.deepEqual([at(1), at(2), at(3)], ['23:53:00', '24:00:00', '24:07:00'])
+})
+
 test('seed writes and removes the sample records (emulator)', async () => {
   initializeApp({ projectId: process.env.GCLOUD_PROJECT })
   const db = getFirestore()
   const seed = (...args) => execFileSync('node', ['scripts/seed.js', ...args])
   seed()
+  await db.doc('f3_disruptions/SAMPLE_T789_SAMPLE_S2_SAMPLE_DELAY_20200101').set({ DIS_ID: 'old' })
+  await db.doc('f1_routes/REAL').set({ RTE_ID: 'REAL' })
   assert.equal((await db.doc('f1_trips/SAMPLE_T789_1/stopTimes/1').get()).data().ST_StopID, 'SAMPLE_S1')
   seed('--remove')
   assert.equal((await db.doc('f1_trips/SAMPLE_T789_1/stopTimes/1').get()).exists, false)
+  assert.equal((await db.doc('f3_disruptions/SAMPLE_T789_SAMPLE_S2_SAMPLE_DELAY_20200101').get()).exists, false)
+  assert.equal((await db.doc('f1_routes/REAL').get()).exists, true)
+  await db.doc('f1_routes/REAL').delete()
 })

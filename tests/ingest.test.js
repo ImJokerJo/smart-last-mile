@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import gtfs from 'gtfs-realtime-bindings'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
-import { checkFeed, fetchFeed } from '../scripts/feed.js'
+import { checkFeed, fetchFeed, onlyNew } from '../scripts/feed.js'
 
 const now = Date.now(), t = Math.floor(now / 1000)
 const known = { routes: new Set(['R1']), trips: new Map([['T1', 'R1']]), now }
@@ -35,6 +35,14 @@ test('out-of-date feed is an outage; missing fields are named', () => {
   assert.equal(r.completeness, 0)
 })
 
+test('a bus that has not reported again is not written twice; a rejected record always is', () => {
+  const positions = [{ VEH_ID: 'A', VP_FeedTimestamp: 1 }, { VEH_ID: 'B', VP_FeedTimestamp: 2 }]
+  const issues = [...['A', 'B'].map((v) => ({ II_VehicleRef: v, II_IssueType: 'unmatched trip' })), { II_VehicleRef: 'A', II_IssueType: 'missing field' }]
+  const r = onlyNew({ positions, issues }, { A: 1, B: 1 })
+  assert.deepEqual(r.positions.map((p) => p.VEH_ID), ['B'])
+  assert.deepEqual(r.issues, issues.slice(1))
+})
+
 test('replay walks every path and writes D1 and D8 (emulator)', async () => {
   const run = (script, ...args) => execFileSync('node', [script, ...args], { encoding: 'utf8' })
   run('scripts/seed.js')
@@ -48,7 +56,7 @@ test('replay walks every path and writes D1 and D8 (emulator)', async () => {
     .map((d) => d.data()).sort((a, b) => a.FP_StartedAt.toMillis() - b.FP_StartedAt.toMillis())
   assert.deepEqual(polls.map((p) => p.FP_Status), ['ok', 'ok', 'low completeness', 'outage', 'outage', 'outage', 'ok'])
   const issue = (await db.doc(`f1_feedPolls/${polls[2].FP_ID}/ingestionIssues/1`).get()).data()
-  assert.equal(issue.II_MissingFields, 'longitude')
+  assert.equal(issue.II_MissingFields, 'vehicle ID')
   const stored = await db.collection('f1_vehiclePositions').where('VP_SourceLabel', '==', 'replay').get()
   assert.equal(stored.size, 7) // 2 + 2 + 1 + 0 + 2
 })

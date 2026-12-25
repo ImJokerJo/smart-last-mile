@@ -28,6 +28,7 @@ test('checks times and required fields', () => {
   assert.ok(checkStopTime({ ...form, ST_DepartureTime: '07:10' }).ST_DepartureTime)
   assert.ok(checkStopTime({ ...form, ST_ArrivalTime: '7.15' }).ST_ArrivalTime)
   assert.ok(checkStopTime({ ...form, ST_StopName: ' ', ST_StopLat: '' }).ST_StopName)
+  assert.ok(checkStopTime({ ...form, ST_StopLat: ' ' }).ST_StopLat)
   assert.ok(checkStopTime({ ...form, ST_StopLat: 'abc' }).ST_StopLat)
 })
 

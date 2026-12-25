@@ -74,11 +74,10 @@ export default function Timetable() {
 }
 
 function EditHistory({ trip }) {
-  const edits = useLive(query(collection(db, 'f1_timetableEdits'), where('TRP_ID', '==', trip), limit(200)), `edits/${trip}`)
-  // Sorted here, not in the query, so Firestore needs no extra index.
-  const rows = [...edits.rows].sort((a, b) => b.TE_EditedAt.toMillis() - a.TE_EditedAt.toMillis())
+  const edits = useLive(query(collection(db, 'f1_timetableEdits'), where('TRP_ID', '==', trip), orderBy('TE_EditedAt', 'desc'), limit(20)), `edits/${trip}`)
+  const { rows } = edits
   return <>
-    <h3>Edit history</h3>
+    <h3>Last 20 changes</h3>
     {edits.error && <p className="error" role="alert">Could not load the history: {edits.error}</p>}
     {edits.loading ? <p className="muted">Loading…</p> : !rows.length ? <p className="muted">No changes yet.</p> : <>
       <ul>{rows.map((e) => (
