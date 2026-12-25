@@ -45,7 +45,61 @@ service cloud.firestore {
         && request.resource.data.TE_NewValue.size() <= 200;
     }
 
-    // ---------- F2 (8b), F3 (8c), F4 (8d), F5 (8e) ----------
-    // Each subgroup sends its block here, one match per collection named in CONTRACT.md.
+    // D3 service reports. Commuters and dispatchers file their own; only admins (F2/F3 processing) judge them.
+    match /f1_serviceReports/{id} {
+      function mine() { return signedIn() && resource.data.Reporter_ID == request.auth.uid; }
+      allow read: if mine() || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['Report_ID', 'Reporter_ID', 'RTE_ID', 'STP_ID', 'TRP_ID',
+             'Raw_Reference', 'Location', 'Problem_Type', 'Observed_At', 'Received_At', 'Disposition', 'Reason',
+             'Freshness', 'Verification', 'Comment', 'Event_Status', 'Event_At', 'Delay_Band', 'Event_Reason', 'Source_Type'])
+        && request.resource.data.Report_ID == id
+        && request.resource.data.Reporter_ID == request.auth.uid
+        && request.resource.data.Source_Type == {'commuter': 'commuter', 'dispatcher': 'dispatcher', 'admin': 'official'}[role()]
+        && request.resource.data.Verification == 'unverified'
+        && request.resource.data.Received_At == request.time
+        && request.resource.data.Observed_At is timestamp
+        && request.resource.data.Observed_At <= request.time
+        && request.resource.data.RTE_ID is string && request.resource.data.RTE_ID.size() <= 64
+        && request.resource.data.Problem_Type is string && request.resource.data.Problem_Type.size() <= 50
+        && validComment();
+      function validComment() {
+        return request.resource.data.get('Comment', '') is string
+          && request.resource.data.get('Comment', '').size() <= 500;
+      }
+      // Reporters may correct or withdraw a report until it has been checked.
+      allow update: if (mine() && resource.data.Verification == 'unverified'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['Comment', 'Problem_Type'])
+          && request.resource.data.Problem_Type is string && request.resource.data.Problem_Type.size() <= 50
+          && validComment())
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['Verification', 'Disposition', 'Reason', 'Freshness']));
+      allow delete: if (mine() && resource.data.Verification == 'unverified') || isAdmin();
+    }
+    // D7 trip logs: no block on purpose (denied) until 8a decides whether they are in scope.
+
+    // ---------- F2 (8b) ----------
+    match /f2_validatedServiceStatuses/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f2_conflictResolutions/{id} { allow read, write: if isAdmin(); }
+    match /f2_conflictEvidences/{id} { allow read, write: if isAdmin(); }
+    match /f2_sourceTrustRules/{id} { allow read, write: if isAdmin(); }
+
+    // ---------- F3 (8c) ----------
+    match /f3_disruptions/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f3_disruptionTypes/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f3_externalEvents/{id} { allow read, write: if isAdmin(); }
+    match /f3_eventRouteImpacts/{id} { allow read, write: if isAdmin(); }
+    match /f3_detectionCycles/{id} { allow read, write: if isAdmin(); }
+    match /f3_deviationObservations/{id} { allow read, write: if isAdmin(); }
+    match /f3_confirmationRules/{id} { allow read, write: if isAdmin(); }
+    match /f3_reportClusters/{id} { allow read, write: if isAdmin(); }
+    match /f3_clusterReports/{id} { allow read, write: if isAdmin(); }
+
+    // ---------- F4 (8d) ----------
+    match /f4_campusPlaces/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f4_walkingLinks/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // ---------- F5 (8e) ----------
+    // Waiting for Peng Kan's CONTRACT.md rows.
   }
 }

@@ -26,6 +26,12 @@ npm run test:rules   # Firestore rules tests (needs Java 11+)
 6. Firebase Console: Authentication > Settings > Authorized domains > add `<user>.github.io`.
 7. GitHub: Settings > Collaborators > invite each teammate, after `main` is protected (step 5).
 
+## Sample data (integrator)
+Made-up records so every module can be built before the live feed runs. All ids start with `SAMPLE_`.
+1. Firebase Console: Project settings > Service accounts > Generate new private key. Save it **outside** this folder. Never commit it or paste it into an AI.
+2. `GOOGLE_APPLICATION_CREDENTIALS=<path to key> npm run seed -- --live` (PowerShell: `$env:GOOGLE_APPLICATION_CREDENTIALS="<path>"; npm run seed -- --live`).
+3. Run it again for fresh times. Add `--remove` to delete today's sample records.
+
 ## Modules
 | Folder | Module | Owners |
 |---|---|---|
