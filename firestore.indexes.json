@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "f1_timetableEdits",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "TRP_ID", "order": "ASCENDING" },
+        { "fieldPath": "TE_EditedAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

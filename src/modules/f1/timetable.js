@@ -7,8 +7,9 @@ export function checkStopTime({ ST_StopID, ST_StopName, ST_StopLat, ST_StopLon, 
   const errors = {}
   if (!ST_StopID.trim()) errors.ST_StopID = 'Enter the stop ID.'
   if (!ST_StopName.trim()) errors.ST_StopName = 'Enter the stop name.'
-  if (ST_StopLat === '' || !(Math.abs(ST_StopLat) <= 90)) errors.ST_StopLat = 'Enter a latitude between -90 and 90.'
-  if (ST_StopLon === '' || !(Math.abs(ST_StopLon) <= 180)) errors.ST_StopLon = 'Enter a longitude between -180 and 180.'
+  const blank = (v) => String(v).trim() === '' // Number(' ') is 0, a real coordinate
+  if (blank(ST_StopLat) || !(Math.abs(ST_StopLat) <= 90)) errors.ST_StopLat = 'Enter a latitude between -90 and 90.'
+  if (blank(ST_StopLon) || !(Math.abs(ST_StopLon) <= 180)) errors.ST_StopLon = 'Enter a longitude between -180 and 180.'
   if (!TIME.test(ST_ArrivalTime)) errors.ST_ArrivalTime = 'Enter the time as HH:MM, for example 07:15.'
   if (!TIME.test(ST_DepartureTime)) errors.ST_DepartureTime = 'Enter the time as HH:MM, for example 07:15.'
   else if (!errors.ST_ArrivalTime && ST_DepartureTime < ST_ArrivalTime) errors.ST_DepartureTime = 'Departure must be the same as or after arrival.'
