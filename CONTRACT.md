@@ -103,5 +103,4 @@ Allowed values: `ALERT_STATE` is `ACTIVE` or `RESOLVED`. `DELIVERY_STATUS` is `S
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
 - **Mingyue:** UC-4.1 saves its normal plans in `f4_journeyPlans` with the same `JP_` fields. OK? Manjia's ERD also has a D6 entity CAMPUS UPDATE (key CUP_ID) that is not in your rows. Is a `f4_campusUpdates` collection needed?
 - **Manjia:** are `JP_Status` and the `offerLegs` sub-collection OK?
-- **Peng Kan:** does F5 need any other field from `f4_journeyPlans`?
 - **Gefei:** rows not received.
