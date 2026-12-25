@@ -12,14 +12,18 @@ export function AuthProvider({ children }) {
 
   useEffect(() => onAuthStateChanged(auth, async (user) => {
     if (!user) return setState({ user: null, role: null, loading: false })
-    const ref = doc(db, 'users', user.uid)
-    let snap = await getDoc(ref)
-    if (!snap.exists()) {
-      // New accounts always start as commuter; only an admin can change a role (enforced in firestore.rules).
-      await setDoc(ref, { email: user.email, role: 'commuter', createdAt: serverTimestamp() })
-      snap = await getDoc(ref)
+    try {
+      const ref = doc(db, 'users', user.uid)
+      let snap = await getDoc(ref)
+      if (!snap.exists()) {
+        // New accounts always start as commuter; only an admin can change a role (enforced in firestore.rules).
+        await setDoc(ref, { email: user.email, role: 'commuter', createdAt: serverTimestamp() })
+        snap = await getDoc(ref)
+      }
+      setState({ user, role: snap.data().role, loading: false })
+    } catch (err) {
+      setState({ user, role: null, loading: false, error: err.message })
     }
-    setState({ user, role: snap.data().role, loading: false })
   }), [])
 
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>

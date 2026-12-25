@@ -19,13 +19,18 @@ ChatGPT/豆包负责**写**代码；你负责把代码**粘贴**进仓库、在�
 ### A2. Codespaces（在浏览器里编辑和运行，不用安装任何软件）
 1. 打开 https://github.com/ImJokerJo/smart-last-mile
 2. 绿色 **Code** 按钮 > **Codespaces** > **Create codespace on main**，浏览器会打开一个 VS Code。
-3. 在底部终端输入：
+3. **先建自己的分支。** 点左下角的 `main` > **Create new branch** > `f2-yourname`。确认左下角显示的是你的分支，不是 `main`。
+4. 在底部终端输入：
    ```
    npm install
    npm run dev
    ```
-4. 弹窗提示 “port 5173 is available” > **Open in Browser**，这就是你自己的预览页面。
-5. 下次：github.com > 头像 > **Codespaces** > 打开同一个。免费版每月有时长限制，用完请 **Stop**。
+5. 弹窗提示 “port 5173 is available” > **Open in Browser**，这就是你自己的预览页面。
+6. 下次：github.com > 头像 > **Codespaces** > 打开同一个。免费版每月有时长限制，用完请 **Stop**。
+
+### A2b. 你的测试账号
+1. 在预览页面打开 **Account** > 填邮箱和一个别处没用过的密码 > **Create account**。新账号一律是 `commuter`。
+2. 需要 `dispatcher` 或 `admin` 来测试？把邮箱和需要的角色发给 Desmond，他确认后刷新页面。
 
 ### A3a. ChatGPT：建立一个 Project
 1. chatgpt.com > 左侧 **New project** > 命名 `Smart Last Mile F2`（换成你的模块）。
@@ -65,6 +70,8 @@ How to work with me:
 
 ## B. 每日循环（每个功能重复一次）
 
+**每天开始前，先拿到团队最新代码。** 在终端输入 `git pull origin main`，再输入 `npm install`。如果 CONTRACT.md 或 AGENTS.md 有更新，请重新上传给你的 AI。
+
 | 步骤 | 你做什么 | 可直接粘贴的提示词 |
 |---|---|---|
 | 1 规划 | 从 Figma 界面里挑**一个**小功能 | “这是我的 Figma 界面 [图片]。列出最小的实现步骤，先不要写代码。” |
@@ -78,10 +85,13 @@ How to work with me:
 **试了 3 次还不行？** 在同一个 Project/智能体里开**新对话**：“总结：我在做 X，试过 Y，错误是 Z，这是文件。”对话太长 AI 会混乱。
 
 ## C. 把成果放到正式网站
-1. 永远在自己的分支上工作：Codespaces 左下角分支名 > **Create new branch** > `f2-yourname`。
+1. 看左下角：必须在自己的分支上（见 A2 第 3 步），不能是 `main`。
 2. 功能可用后：仓库页面 > **Compare & pull request** > 写清楚做了什么 > **Create pull request**。
 3. 等绿色勾（CI：构建 + 安全规则测试）。红叉就点开，把错误复制给 AI（B 5b）。
 4. 绿色后点 **Merge**，约 2 分钟后正式网站自动更新。
+5. 合并之后，下一个功能用新分支：切换到 `main`，拉取最新代码，再新建 `f2-yourname-2`。
+
+**出现 “Missing or insufficient permissions”？** 说明你的 collection 还没有安全规则，或账号角色不对。不要改 `firestore.rules`。请在 pull request 说明里写清楚：collection 名称、谁可以读、谁可以写、字段有什么限制。Desmond 会添加、测试规则，生效后通知你。
 
 ## D. 救命规则（vibe coding 最佳实践）
 - **小步胜过大提示词。**“帮我做完整个模块” = 你修不好的坏代码。
