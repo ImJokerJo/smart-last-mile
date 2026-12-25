@@ -2,7 +2,7 @@
 const bus = (n, trip, now, extra) => ({
   vehicle: {
     trip: { tripId: trip, routeId: 'SAMPLE_T789' }, vehicle: { id: `SAMPLE_BUS${n}` }, timestamp: Math.floor(now) - 5,
-    position: { latitude: 3.114 + n / 1000, longitude: 101.661 - n / 1000, bearing: 90, speed: 6 }, ...extra,
+    position: { latitude: 3.114 + n / 1000, longitude: 101.661 - n / 1000, bearing: 90, speed: 22 }, ...extra,
   },
 })
 const T1 = 'SAMPLE_T789_1', T2 = 'SAMPLE_T789_2'

@@ -16,3 +16,8 @@ Refinement: the API documentation allows 4 requests a minute, so two feeds every
 Prompt: Desmond wrote "you may deploy subagents and orchestrate their work". Claude gave one subagent the live buses screen, one the feed quality screen, and one a review of the open pull requests. Inputs were CONTRACT.md, the draft wireframes 1 and 4, and the feed job code.
 Result: live bus map and list with route filter; admin page with feed status, polls and problem records. The review found 14 issues: 13 fixed in pull requests 5, 6 and 8, one noted as a limit in the feed code.
 Refinement: the first version of live buses loaded every trip to find each bus's route, up to 500 reads a visit. The feed job now saves RTE_ID with each position instead. The replay's missing-field case changed from longitude to vehicle ID, because longitude cannot be missing in the real format.
+
+## 2026-12-25 Real feed fixes and home screen, Claude
+Prompt: Desmond asked Claude to "inspect if the progress so far would make the website work like waze but for public transport", then chose "Fix F1 bugs and add home screen".
+Result: a home screen with alerts, links to every module and the live map.
+Refinement: checking the real feed showed two bugs that made-up data had hidden. T815 has a different id in the feed and in the timetable, so its buses were skipped. Speed was already in km/h but was converted again, so 40 km/h showed as 144 km/h.

@@ -20,7 +20,8 @@ export default function Module() {
       <Route path="live" element={<LiveBuses />} />
       <Route path="timetable" element={<Timetable />} />
       <Route path="feed" element={<FeedQuality />} />
-      {/* Still to build: report a problem (UC-1.3). */}
+      {/* Placeholder: Xinyi replaces this with the UC-1.3 screen. */}
+      <Route path="report" element={<p className="card">Report a problem (UC-1.3) is not ready yet. Owner: Ruan Xinyi.</p>} />
       <Route path="*" element={<Navigate to="/f1/live" replace />} />
     </Routes>
   </>

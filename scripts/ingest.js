@@ -13,11 +13,13 @@ const API = 'https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana?ca
 const categories = replay ? ['replay'] : ['rapid-bus-mrtfeeder', 'rapid-bus-kl']
 if (!replay && interval < 30000) throw new Error('The live feed allows 4 requests a minute. Keep --interval at 30 or more.')
 
-const routes = new Set((await db.collection('f1_routes').where('RTE_IsMonitored', '==', true).get()).docs.map((d) => d.id))
-if (!routes.size) throw new Error('No monitored routes in f1_routes. Load the timetable first.')
-if (routes.size > 30) throw new Error(`${routes.size} routes are monitored. The job can handle 30: turn RTE_IsMonitored off for the rest.`)
-const trips = new Map((await db.collection('f1_trips').where('RTE_ID', 'in', [...routes]).get()).docs.map((d) => [d.id, d.data().RTE_ID]))
-console.log(`Monitoring ${routes.size} routes and ${trips.size} trips.`)
+const monitored = (await db.collection('f1_routes').where('RTE_IsMonitored', '==', true).get()).docs
+if (!monitored.length) throw new Error('No monitored routes in f1_routes. Load the timetable first.')
+if (monitored.length > 30) throw new Error(`${monitored.length} routes are monitored. The job can handle 30: turn RTE_IsMonitored off for the rest.`)
+// The MRT feeder feed sends the short name (T815), but the official timetable's id is a number (30000016).
+const routes = new Map(monitored.flatMap((d) => [[d.data().RTE_ShortName, d.id], [d.id, d.id]]).filter(([name]) => name))
+const trips = new Map((await db.collection('f1_trips').where('RTE_ID', 'in', monitored.map((d) => d.id)).get()).docs.map((d) => [d.id, d.data().RTE_ID]))
+console.log(`Monitoring ${monitored.length} routes and ${trips.size} trips.`)
 
 const failures = {}, lastSeen = {}
 
