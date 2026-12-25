@@ -5,13 +5,12 @@ import { connectAuthEmulator, getAuth } from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
-  // TODO (integrator): paste from Firebase Console > Project settings > Your apps > Web app
-  apiKey: 'REPLACE_ME',
-  authDomain: 'REPLACE_ME.firebaseapp.com',
-  projectId: 'REPLACE_ME',
-  storageBucket: 'REPLACE_ME.appspot.com',
-  messagingSenderId: 'REPLACE_ME',
-  appId: 'REPLACE_ME',
+  apiKey: 'AIzaSyCbGgPDqN4VkTZq9NpZZMfADOuzsVxsBCA',
+  authDomain: 'smart-last-mile-ec3b6.firebaseapp.com',
+  projectId: 'smart-last-mile-ec3b6',
+  storageBucket: 'smart-last-mile-ec3b6.firebasestorage.app',
+  messagingSenderId: '1077264545925',
+  appId: '1:1077264545925:web:c62a63ad43df1ae0c2d1ec',
 }
 
 // npm run dev:local uses the Firebase emulator on this computer: no real project, no quota.
