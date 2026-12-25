@@ -34,6 +34,13 @@ Made-up records so every module can be built before the live feed runs. All ids 
 2. `GOOGLE_APPLICATION_CREDENTIALS=<path to key> npm run seed -- --live` (PowerShell: `$env:GOOGLE_APPLICATION_CREDENTIALS="<path>"; npm run seed -- --live`).
 3. Run it again for fresh times. Add `--remove` to delete today's sample records.
 
+## Live feed job (F1, integrator)
+1. GitHub: Settings > Secrets and variables > Actions > New repository secret `FIREBASE_SERVICE_ACCOUNT`. Paste the whole service-account key file (see Sample data, step 1).
+2. Load the sample data or the real timetable first. The job needs monitored routes.
+3. GitHub: Actions > **Live feed** > Run workflow. `replay` plays a made-up feed that shows every normal and error case. `live` reads data.gov.my every 30 seconds.
+
+data.gov.my allows 4 requests a minute and the job uses all 4, so never run two live copies.
+
 ## Modules
 | Folder | Module | Owners |
 |---|---|---|
