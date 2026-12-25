@@ -14,6 +14,8 @@ Editable source: `docs/SLM_Architecture.drawio` (draw.io).
 ```
 npm install
 npm run dev          # http://localhost:5173
+npm run dev:local    # same app on a local test database with sample data (needs Java 21; not for Codespaces)
+                     # sign in as admin@example.com, dispatcher@example.com or commuter@example.com, password: password
 npm run test:rules   # Firestore rules tests (needs Java 11+)
 ```
 
