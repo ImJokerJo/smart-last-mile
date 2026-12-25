@@ -7,10 +7,12 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 2. **Shared identifiers have one name everywhere** (they come from F1's D2): `RTE_ID` route, `TRP_ID` trip, `ST_Sequence` stop order within a trip, `STP_ID` stop (same value as `ST_StopID` in `stopTimes`), `VEH_ID` vehicle.
 3. **A person's ID is the Firebase `uid`.** Role lives only in `users/{uid}`; do not store a second copy.
 4. **D1-D8 are the group's stores.** D9 and above are local to one module, so write them as F2-D9, F3-D9 and so on. Nobody renumbers their Part 2 report.
-5. **Processing (F2 validation, F3 detection) runs in the browser on an admin's open page**: automatically when new data arrives, plus a "Run now" button. So its output is written by `admin`.
+5. **Processing (F2 validation, F3 detection) runs in the browser on an admin's open page**: automatically when new data arrives, plus a "Run now" button. So its output is written by `admin`. Keep only one admin page processing at a time, build document ids from the input (never random), and show "last updated" so stale results are visible.
 6. **Rules and settings are edited by `admin`.** Bus Operator and Shuttle Dispatcher both map to the `dispatcher` role.
+7. **The free plan is shared: 20,000 writes and 50,000 reads a day for the whole team.** The live feed runs only for tests and demos. Overwrite current records instead of adding new ones, and put `where` and `limit` on every listener.
+8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f3_detectionCycles`) are exempt from "update/delete".
 
-`+` marks a field or change added to what the subgroup sent, for the reason in "Still open". Timestamps are Firestore timestamps.
+`+` marks a field or change added to what the subgroup sent, usually because another module needs it. Timestamps are Firestore timestamps.
 
 ## Collections
 
@@ -21,16 +23,16 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 | D2 Timetables | `f1_routes` | RTE_ID, OPR_ID, RTE_ShortName, RTE_LongName, RTE_IsMonitored | `RTE_ID` | admin | all modules |
 | D2 | `f1_trips` | TRP_ID, RTE_ID, TRP_ServiceID, TRP_DirectionID, TRP_Headsign | `TRP_ID` | admin | all modules |
 | D2 | `f1_trips/{TRP_ID}/stopTimes` | TRP_ID, ST_Sequence, ST_StopID, ST_StopName, ST_StopLat, ST_StopLon, ST_ArrivalTime, ST_DepartureTime | `ST_Sequence` | admin | all modules |
-| D2 | `f1_timetableEdits` | TRP_ID, ADM_ID, TE_EditedAt, TE_FieldChanged, TE_OldValue, TE_NewValue | `TRP_ID_ADM_ID_TE_EditedAt` | admin | F1 admin |
+| D2 | `f1_timetableEdits` | TRP_ID, ST_Sequence+, ADM_ID, TE_EditedAt, TE_FieldChanged, TE_OldValue, TE_NewValue | `TRP_ID_ADM_ID_TE_EditedAt` | admin | F1 admin |
 | D8 Feed Ingestion Log | `f1_feedPolls` (+ `ingestionIssues`) | as Part 2 ERD 4 | `FP_ID`; `II_Seq` | ingest job | F1 admin |
 | D3 Service Reports | `f1_serviceReports` | Report_ID, Reporter_ID, RTE_ID+, STP_ID+, TRP_ID+, Raw_Reference, Location, Problem_Type, Observed_At, Received_At, Disposition, Reason, Freshness, Verification, Comment, Event_Status, Event_At, Delay_Band, Event_Reason, Source_Type | `Report_ID` | commuter, dispatcher | F2, F3 (UC-3.2); own reports for the reporter |
 | D7 Trip Logs | `f1_tripLogs` | Log_ID, Commuter_ID, Start_Time, End_Time, Origin_Zone, Destination_Zone, Mode, Consent_Status, Notice_Version, Consent_Time, Received_At, Retain_Until | `Log_ID` | commuter (own) | the same commuter only, in F1 and F4 |
-| D7 | `f1_tripLogs/{Log_ID}/points`+ | Log_ID, Sequence_No, Latitude, Longitude, Recorded_At | `Sequence_No` | commuter (own) | the same commuter only, in F1 and F4 |
+| D7 | `f1_tripLogs/{Log_ID}/points`+ | Log_ID, Commuter_ID+, Sequence_No, Latitude, Longitude, Recorded_At | `Sequence_No` | commuter (own) | the same commuter only, in F1 and F4 |
 
 ### F2 (8b)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
-| D4 Validated Service Status | `f2_validatedServiceStatuses` | Status_ID, Service_Key, RTE_ID+, TRP_ID+, VEH_ID+, Last_Stop_Seq+, Observed_At+, Status_Label, Selected_Source_Type, Confidence_Band, Effective_At, Published_At, Resolution_ID | `Status_ID` | admin (UC-2.2) | F3, F4, F5 |
+| D4 Validated Service Status | `f2_validatedServiceStatuses` | Status_ID, Service_Key, RTE_ID+, TRP_ID+, VEH_ID+, Last_Stop_Seq+, Observed_At+, Status_Label, Selected_Source_Type, Confidence_Band, Effective_At, Published_At, Resolution_ID | `Status_ID` = `TRP_ID_yyyymmdd`+ (one current record per trip, overwritten) | admin (UC-2.2) | F3, F4, F5 |
 | F2-D9 | `f2_conflictResolutions` | Resolution_ID, Service_Key, Conflict_Type, Outcome_Label, Decision_Basis, Confidence_Band, Resolved_At, Audit_Sample_Flag | `Resolution_ID` | admin (UC-2.2) | F2 |
 | F2-D9 | `f2_conflictEvidences` | Resolution_ID, Evidence_No, VEH_ID+, Position_Timestamp, Report_ID, TRP_ID+, Rule_ID, Observed_Value, Observed_At, Evidence_Weight, Freshness_Flag | `Resolution_ID_Evidence_No` | admin (UC-2.2) | F2 |
 | F2-D10 | `f2_sourceTrustRules` | Rule_ID, Source_Type, Priority_Rank, Reliability_Weight, Freshness_Window, Effective_From, Effective_To, Rule_Status | `Rule_ID` | admin | F2 |
@@ -38,7 +40,7 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 ### F3 (8c)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
-| D5 Disruption Records | `f3_disruptions` | DIS_ID, RTE_ID, STP_ID, DT_ID, DIS_Severity+, DIS_Source, DIS_Status, DIS_CurrentDelayMin, DIS_EstDurationMin, DIS_FirstBreachAt, DIS_DetectedAt, DIS_LastUpdatedAt, DIS_ClearedAt | `DIS_ID` = `RTE_ID_STP_ID_yyyymmdd`+ | admin (UC-3.1, UC-3.2, 3.3) | F4, F5 |
+| D5 Disruption Records | `f3_disruptions` | DIS_ID, RTE_ID, STP_ID, DT_ID, DIS_Severity+, DIS_Source, DIS_Status, DIS_CurrentDelayMin, DIS_EstDurationMin, DIS_FirstBreachAt, DIS_DetectedAt, DIS_LastUpdatedAt, DIS_ClearedAt | `DIS_ID` = `RTE_ID_STP_ID_DT_ID_yyyymmdd`+ (`ALL` when no single stop; Malaysia date) | admin (UC-3.1, UC-3.2, 3.3) | F4, F5 |
 | D5 | `f3_disruptionTypes` | DT_ID, DT_Name, DT_Description | `DT_ID` | admin | F4, F5 |
 | F3-D9 | `f3_externalEvents` | EVT_ID, EVT_Source, EVT_Type, EVT_Description, EVT_StartAt, EVT_EndAt, EVT_Severity | `EVT_ID` | admin | F3 |
 | F3-D9 | `f3_eventRouteImpacts` | EVT_ID, RTE_ID, ERI_DelayThresholdMin, ERI_GapFactor, ERI_AdvanceNotice | `EVT_ID_RTE_ID` | admin | F3 |
@@ -48,7 +50,7 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 | F3-D11 | `f3_reportClusters` | CLU_ID, RUL_ID, RTE_ID, STP_ID, CLU_WindowStart, CLU_ReporterCount, CLU_NoticeFlag, CLU_Status | `CLU_ID` | admin (UC-3.2) | F3 |
 | F3-D11 | `f3_clusterReports` | CLU_ID, CRP_ID, CRP_ReporterToken, CRP_ReportType, CRP_ReportedAt | `CRP_ID` = `Report_ID`+ | admin (UC-3.2) | F3 |
 
-UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means the same problem found twice updates one record; write it with `runTransaction`.
+UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means the same problem found twice updates one record. If it recurs the same day, reopen that record. Write it with `runTransaction`.
 
 ### F4 (8d)
 | Store | Collection | Fields | Document id | Written by | Read by |
@@ -59,7 +61,7 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 ### F5 (8e)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
-| (alerts sent) | `f5_alerts` | TBC | TBC | F5 | F5, admin |
+| (alerts sent) | `f5_alerts` | TBC | TBC | F5 | commuter (to confirm), admin |
 
 ### Shared
 `users/{uid}` = `{ email, role, createdAt }`, created at first login by `src/shared/auth.jsx`. It is the physical table for the REPORTER, COMMUTER and PLATFORM ADMIN entities.
@@ -80,4 +82,5 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 - **Kaihua:** can F2 fill the five `+` fields in D4? F3 needs them to detect delays. What does `Service_Key` hold? List the allowed `Status_Label` values.
 - **Ruiying and Qinsheng:** agree on the single `f3_disruptions` row above, and list the allowed `DIS_Severity` and `DIS_Status` values.
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
+- **Manjia, Mingyue and Peng Kan:** the Level 0 DFD sends journey options from F4 to F5, but no collection holds them. Proposed: `f4_journeyPlans`, readable only by the commuter who owns it. `f5_alerts` must also be readable by commuters.
 - **Gefei, Manjia, Peng Kan:** rows not received.
