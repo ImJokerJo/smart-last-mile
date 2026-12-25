@@ -90,6 +90,9 @@ service cloud.firestore {
     match /f2_conflictResolutions/{id} { allow read, create: if isAdmin(); } // audit log
     match /f2_conflictEvidences/{id} { allow read, write: if isAdmin(); }
     match /f2_sourceTrustRules/{id} { allow read, write: if isAdmin(); }
+    match /f2_validationCycles/{id} { allow read, create: if isAdmin(); } // log
+    match /f2_qualityFindings/{id} { allow read, write: if isAdmin(); }
+    match /f2_qualityReports/{id} { allow read, create: if isAdmin(); } // log
 
     // ---------- F3 (8c) ----------
     match /f3_disruptions/{id} { allow read: if signedIn(); allow write: if isAdmin(); }

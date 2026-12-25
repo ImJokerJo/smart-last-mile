@@ -10,7 +10,7 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 5. **Processing (F2 validation, F3 detection, F4 fallback statistics, F5 alerts) runs in the browser on an admin's open page**: automatically when new data arrives, plus a "Run now" button. So its output is written by `admin`. Keep only one admin page processing at a time, build document ids from the input (never random), and show "last updated" so stale results are visible.
 6. **Rules and settings are edited by `admin`.** Bus Operator and Shuttle Dispatcher both map to the `dispatcher` role.
 7. **The free plan is shared: 20,000 writes and 50,000 reads a day for the whole team.** The live feed runs only for tests and demos. Overwrite current records instead of adding new ones, and put `where` and `limit` on every listener.
-8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f3_detectionCycles`, `f5_alertDispatchLogs`) are exempt from "update/delete".
+8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f2_validationCycles`, `f2_qualityReports`, `f3_detectionCycles`, `f5_alertDispatchLogs`) are exempt from "update/delete".
 
 `+` marks a field or change added to what the subgroup sent, usually because another module needs it. Timestamps are Firestore timestamps. In a report, an admin sets Disposition, Reason, Freshness and any Verification other than `unverified`; the reporter cannot. `Source_Type` in a report is `commuter`, `dispatcher` or `official`, and must match the role of the person filing it; `Verification` starts as `unverified`.
 
@@ -36,6 +36,11 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 | F2-D9 | `f2_conflictResolutions` | Resolution_ID, Service_Key, Conflict_Type, Outcome_Label, Decision_Basis, Confidence_Band, Resolved_At, Audit_Sample_Flag | `Resolution_ID` | admin (UC-2.2) | F2 |
 | F2-D9 | `f2_conflictEvidences` | Resolution_ID, Evidence_No, VEH_ID+, Position_Timestamp, Report_ID, TRP_ID+, Rule_ID, Observed_Value, Observed_At, Evidence_Weight, Freshness_Flag | `Resolution_ID_Evidence_No` | admin (UC-2.2) | F2 |
 | F2-D10 | `f2_sourceTrustRules` | Rule_ID, Source_Type, Priority_Rank, Reliability_Weight, Freshness_Window, Effective_From, Effective_To, Rule_Status | `Rule_ID` | admin | F2 |
+| F2-D11+ | `f2_validationCycles` | Cycle_ID, Checked_At | `Cycle_ID` = start time, `yyyymmdd_HHmmss`+ | admin (UC-2.1) | F2 |
+| F2-D11+ | `f2_qualityFindings` | Finding_ID, Service_ID, Cycle_ID, Provisional_Label, Source_Reference, Age_Seconds, Reason_Code, Movement_Result | `Finding_ID` = `Service_ID`+ (one current finding per trip, overwritten) | admin (UC-2.1) | F2 (UC-2.2) |
+| F2-D11+ | `f2_qualityReports` | Quality_Report_ID+, Cycle_ID, Admin_ID, Present_Count, Applicable_Count, Rejected_Count, Failure_Reason, Affected_Service | `Quality_Report_ID` = `Cycle_ID`+ (one per cycle) | admin (UC-2.1) | F2 admin |
+
+F2-D11 holds the UC-2.1 results. They were flows, not a store, in Gefei's Part 2 DFD, so the report must state this as a design change. `Service_ID` holds the same value as `Service_Key`. `Provisional_Label` is `Live`, `Scheduled` or `Unavailable`. Gefei's Report_ID is `Quality_Report_ID` here, because `Report_ID` already means a service report (D3).
 
 `Service_Key` = `TRP_ID_yyyymmdd`, the same value as `Status_ID`. The date is the Malaysia date on which the trip starts, so a trip that runs past midnight keeps one key.
 
@@ -109,4 +114,4 @@ Allowed values: `ALERT_STATE` is `ACTIVE` or `RESOLVED`. `DELIVERY_STATUS` is `S
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
 - **Mingyue:** UC-4.1 saves its normal plans in `f4_journeyPlans` with the same `JP_` fields. OK?
 - **Desmond:** does the real bus feed carry a stop sequence? If yes, F1 will pass it on, so F2 need not work it out.
-- **Gefei:** rows not received.
+- **Gefei:** are the `+` ids and `Quality_Report_ID` OK? Is one report per cycle enough?

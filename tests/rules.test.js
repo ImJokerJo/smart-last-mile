@@ -88,7 +88,7 @@ test('reports: private to reporter and admin; locked once checked', async () => 
 test('F2-F4: published data is readable when signed in, internal data is admin only, only admin writes', async () => {
   const published = ['f2_validatedServiceStatuses', 'f3_disruptions', 'f3_disruptionTypes', 'f4_campusPlaces', 'f4_walkingLinks',
     'f4_transportModes', 'f4_fallbackRules', 'f4_fallbackStats']
-  const internal = ['f2_conflictResolutions', 'f2_conflictEvidences', 'f2_sourceTrustRules', 'f3_externalEvents', 'f3_eventRouteImpacts',
+  const internal = ['f2_conflictResolutions', 'f2_conflictEvidences', 'f2_sourceTrustRules', 'f2_validationCycles', 'f2_qualityFindings', 'f2_qualityReports', 'f3_externalEvents', 'f3_eventRouteImpacts',
     'f3_detectionCycles', 'f3_deviationObservations', 'f3_confirmationRules', 'f3_reportClusters', 'f3_clusterReports', 'f4_campusUpdates']
   for (const c of [...published, ...internal]) {
     await assertSucceeds(setDoc(doc(as('admin1'), `${c}/x`), { a: 1 }))
@@ -98,10 +98,14 @@ test('F2-F4: published data is readable when signed in, internal data is admin o
   }
 })
 
-test('audit logs cannot be deleted, and a conflict decision cannot be changed', async () => {
+test('audit logs cannot be deleted, and finished F2 records cannot be changed', async () => {
   const add = (path) => setDoc(doc(as('admin1'), path), { a: 1 })
   await add('f2_conflictResolutions/log'), await add('f3_detectionCycles/log')
-  await assertFails(updateDoc(doc(as('admin1'), 'f2_conflictResolutions/log'), { a: 2 }))
+  for (const c of ['f2_conflictResolutions', 'f2_validationCycles', 'f2_qualityReports']) {
+    await add(`${c}/final`)
+    await assertFails(updateDoc(doc(as('admin1'), `${c}/final`), { a: 2 }))
+    await assertFails(deleteDoc(doc(as('admin1'), `${c}/final`)))
+  }
   await assertSucceeds(updateDoc(doc(as('admin1'), 'f3_detectionCycles/log'), { a: 2 }))
   for (const c of ['f2_conflictResolutions', 'f3_detectionCycles']) await assertFails(deleteDoc(doc(as('admin1'), `${c}/log`)))
 })
