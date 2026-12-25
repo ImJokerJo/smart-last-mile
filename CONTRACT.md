@@ -12,14 +12,14 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 7. **The free plan is shared: 20,000 writes and 50,000 reads a day for the whole team.** The live feed runs only for tests and demos. Overwrite current records instead of adding new ones, and put `where` and `limit` on every listener.
 8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f3_detectionCycles`) are exempt from "update/delete".
 
-`+` marks a field or change added to what the subgroup sent, usually because another module needs it. Timestamps are Firestore timestamps.
+`+` marks a field or change added to what the subgroup sent, usually because another module needs it. Timestamps are Firestore timestamps. `Source_Type` in a report is `commuter`, `dispatcher` or `official`, and must match the role of the person filing it; `Verification` starts as `unverified`.
 
 ## Collections
 
 ### F1 (8a)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
-| D1 Vehicle Positions | `f1_vehiclePositions` | as Part 2 ERD 1 | `VEH_ID_VP_FeedTimestamp` | ingest job | F2 |
+| D1 Vehicle Positions | `f1_vehiclePositions` | VEH_ID, VP_FeedTimestamp, FP_ID, TRP_ID, VP_Latitude, VP_Longitude, VP_Bearing, VP_Speed, VP_ReceivedAt, VP_SourceLabel, VP_MatchStatus | `VEH_ID_VP_FeedTimestamp` | ingest job | F2 |
 | D2 Timetables | `f1_routes` | RTE_ID, OPR_ID, RTE_ShortName, RTE_LongName, RTE_IsMonitored | `RTE_ID` | admin | all modules |
 | D2 | `f1_trips` | TRP_ID, RTE_ID, TRP_ServiceID, TRP_DirectionID, TRP_Headsign | `TRP_ID` | admin | all modules |
 | D2 | `f1_trips/{TRP_ID}/stopTimes` | TRP_ID, ST_Sequence, ST_StopID, ST_StopName, ST_StopLat, ST_StopLon, ST_ArrivalTime, ST_DepartureTime | `ST_Sequence` | admin | all modules |
