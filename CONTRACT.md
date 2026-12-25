@@ -61,12 +61,16 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 ### F5 (8e)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
-| F5-D9 | `f5_disruptionAlerts` | ALERT_ID, DISRUPTION_ID, STATUS_ID, WHAT_IS_DISRUPTED, DURATION_TEXT, ACTION_GUIDANCE_TEXT, M06_COMPLETE_FLAG, ALERT_STATE, CREATED_AT | `ALERT_ID` = `DIS_ID`+ (one current alert per disruption, overwritten) | admin (UC-5.1) | every signed-in user |
-| F5-D9 | `f5_alertDispatchLogs` | ALERT_ID, CHANNEL_ID, ATTEMPT_SEQ, DISPATCHED_AT, ALERT_DELAY_SEC, DELIVERY_STATUS, ERROR_MESSAGE | `ALERT_ID_CHANNEL_ID_ATTEMPT_SEQ` (written once, after the attempt ends)+ | admin (UC-5.1) | F5, dispatcher |
+| F5-D9 | `f5_disruptionAlerts` | ALERT_ID, DISRUPTION_ID, STATUS_ID, WHAT_IS_DISRUPTED, DURATION_TEXT, ACTION_GUIDANCE_TEXT, M06_COMPLETE_FLAG, ALERT_STATE, CREATED_AT | `ALERT_ID` = `DIS_ID` (one current alert per disruption, overwritten) | admin (UC-5.1) | every signed-in user |
+| F5-D9 | `f5_alertDispatchLogs` | ALERT_ID, CHANNEL_ID, ATTEMPT_SEQ, DISPATCHED_AT, ALERT_DELAY_SEC, DELIVERY_STATUS, ERROR_MESSAGE | `ALERT_ID_CHANNEL_ID_ATTEMPT_SEQ` (written once, after the attempt ends) | admin (UC-5.1) | F5, dispatcher |
 | F5-D10 | `f5_deliveryRetryQueues` | ALERT_ID, CHANNEL_ID, ATTEMPT_SEQ, RETRY_COUNT, NEXT_RETRY_AT, QUEUE_STATUS, LAST_ERROR | `ALERT_ID_CHANNEL_ID_ATTEMPT_SEQ` | admin (UC-5.1) | F5, dispatcher |
-| TBC | `f5_deliveryChannels` | CHANNEL_ID, other fields TBC | `CHANNEL_ID` | admin | F5, dispatcher |
+| F5-D9 | `f5_deliveryChannels` | CHANNEL_ID, CHANNEL_NAME, CHANNEL_TYPE, IS_ACTIVE | `CHANNEL_ID` | admin | F5, dispatcher |
 
 `DISRUPTION_ID` holds the `DIS_ID` from `f3_disruptions`, and `STATUS_ID` holds the `Status_ID` from `f2_validatedServiceStatuses`.
+
+Allowed values: `ALERT_STATE` is `ACTIVE` or `RESOLVED`. `DELIVERY_STATUS` is `SUCCESS` or `FAILED`. `QUEUE_STATUS` is `PENDING`, `PROCESSING`, `COMPLETED` or `EXHAUSTED`.
+
+`ATTEMPT_SEQ` keeps counting up per alert and channel, also when a changed or reopened alert is sent again, because an existing log cannot be overwritten. A retry queue record keeps the `ATTEMPT_SEQ` of the attempt that first failed.
 
 ### Shared
 `users/{uid}` = `{ email, role, createdAt }`, created at first login by `src/shared/auth.jsx`. It is the physical table for the REPORTER, COMMUTER and PLATFORM ADMIN entities.
@@ -88,5 +92,4 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 - **Ruiying and Qinsheng:** agree on the single `f3_disruptions` row above, and list the allowed `DIS_Severity` and `DIS_Status` values.
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
 - **Manjia, Mingyue and Peng Kan:** the Level 0 DFD sends journey options from F4 to F5, but no collection holds them. Proposed: `f4_journeyPlans`, readable only by the signed-in user who owns it, in F4 and F5. Peng Kan agrees; F4 to confirm and send the fields.
-- **Peng Kan:** which DFD store and fields does `f5_deliveryChannels` have? List the allowed `ALERT_STATE`, `DELIVERY_STATUS` and `QUEUE_STATUS` values. Is one alert per disruption, overwritten, OK?
 - **Gefei, Manjia:** rows not received.
