@@ -105,6 +105,20 @@ test('audit logs cannot be deleted, and a conflict decision cannot be changed', 
   for (const c of ['f2_conflictResolutions', 'f3_detectionCycles']) await assertFails(deleteDoc(doc(as('admin1'), `${c}/log`)))
 })
 
+test('F5: everyone signed in reads alerts, dispatchers read delivery data, only admin writes, the dispatch log is final', async () => {
+  const delivery = ['f5_alertDispatchLogs', 'f5_deliveryRetryQueues', 'f5_deliveryChannels']
+  for (const c of ['f5_disruptionAlerts', ...delivery]) {
+    await assertSucceeds(setDoc(doc(as('admin1'), `${c}/x`), { a: 1 }))
+    await assertFails(setDoc(doc(as('dsp1'), `${c}/y`), { a: 1 }))
+    await assertFails(getDoc(doc(as(null), `${c}/x`)))
+    await assertSucceeds(getDoc(doc(as('dsp1'), `${c}/x`)))
+    await (delivery.includes(c) ? assertFails : assertSucceeds)(getDoc(doc(as('com2'), `${c}/x`)))
+  }
+  await assertFails(updateDoc(doc(as('admin1'), 'f5_alertDispatchLogs/x'), { a: 2 }))
+  await assertFails(deleteDoc(doc(as('admin1'), 'f5_alertDispatchLogs/x')))
+  await assertSucceeds(updateDoc(doc(as('admin1'), 'f5_deliveryRetryQueues/x'), { a: 2 }))
+})
+
 test('trip logs stay closed until 8a decides scope', async () => {
   await assertFails(setDoc(doc(as('com2'), 'f1_tripLogs/L1'), { Commuter_ID: 'com2' }))
 })

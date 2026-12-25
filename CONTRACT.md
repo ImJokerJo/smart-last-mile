@@ -7,10 +7,10 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 2. **Shared identifiers have one name everywhere** (they come from F1's D2): `RTE_ID` route, `TRP_ID` trip, `ST_Sequence` stop order within a trip, `STP_ID` stop (same value as `ST_StopID` in `stopTimes`), `VEH_ID` vehicle.
 3. **A person's ID is the Firebase `uid`.** Role lives only in `users/{uid}`; do not store a second copy.
 4. **D1-D8 are the group's stores.** D9 and above are local to one module, so write them as F2-D9, F3-D9 and so on. Nobody renumbers their Part 2 report.
-5. **Processing (F2 validation, F3 detection) runs in the browser on an admin's open page**: automatically when new data arrives, plus a "Run now" button. So its output is written by `admin`. Keep only one admin page processing at a time, build document ids from the input (never random), and show "last updated" so stale results are visible.
+5. **Processing (F2 validation, F3 detection, F5 alerts) runs in the browser on an admin's open page**: automatically when new data arrives, plus a "Run now" button. So its output is written by `admin`. Keep only one admin page processing at a time, build document ids from the input (never random), and show "last updated" so stale results are visible.
 6. **Rules and settings are edited by `admin`.** Bus Operator and Shuttle Dispatcher both map to the `dispatcher` role.
 7. **The free plan is shared: 20,000 writes and 50,000 reads a day for the whole team.** The live feed runs only for tests and demos. Overwrite current records instead of adding new ones, and put `where` and `limit` on every listener.
-8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f3_detectionCycles`) are exempt from "update/delete".
+8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f3_detectionCycles`, `f5_alertDispatchLogs`) are exempt from "update/delete".
 
 `+` marks a field or change added to what the subgroup sent, usually because another module needs it. Timestamps are Firestore timestamps. In a report, an admin sets Disposition, Reason, Freshness and any Verification other than `unverified`; the reporter cannot. `Source_Type` in a report is `commuter`, `dispatcher` or `official`, and must match the role of the person filing it; `Verification` starts as `unverified`.
 
@@ -61,7 +61,12 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 ### F5 (8e)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
-| (alerts sent) | `f5_alerts` | TBC | TBC | F5 | commuter (to confirm), admin |
+| F5-D9 | `f5_disruptionAlerts` | ALERT_ID, DISRUPTION_ID, STATUS_ID, WHAT_IS_DISRUPTED, DURATION_TEXT, ACTION_GUIDANCE_TEXT, M06_COMPLETE_FLAG, ALERT_STATE, CREATED_AT | `ALERT_ID` = `DIS_ID`+ (one current alert per disruption, overwritten) | admin (UC-5.1) | every signed-in user |
+| F5-D9 | `f5_alertDispatchLogs` | ALERT_ID, CHANNEL_ID, ATTEMPT_SEQ, DISPATCHED_AT, ALERT_DELAY_SEC, DELIVERY_STATUS, ERROR_MESSAGE | `ALERT_ID_CHANNEL_ID_ATTEMPT_SEQ` (written once, after the attempt ends)+ | admin (UC-5.1) | F5, dispatcher |
+| F5-D10 | `f5_deliveryRetryQueues` | ALERT_ID, CHANNEL_ID, ATTEMPT_SEQ, RETRY_COUNT, NEXT_RETRY_AT, QUEUE_STATUS, LAST_ERROR | `ALERT_ID_CHANNEL_ID_ATTEMPT_SEQ` | admin (UC-5.1) | F5, dispatcher |
+| TBC | `f5_deliveryChannels` | CHANNEL_ID, other fields TBC | `CHANNEL_ID` | admin | F5, dispatcher |
+
+`DISRUPTION_ID` holds the `DIS_ID` from `f3_disruptions`, and `STATUS_ID` holds the `Status_ID` from `f2_validatedServiceStatuses`.
 
 ### Shared
 `users/{uid}` = `{ email, role, createdAt }`, created at first login by `src/shared/auth.jsx`. It is the physical table for the REPORTER, COMMUTER and PLATFORM ADMIN entities.
@@ -82,5 +87,6 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 - **Kaihua:** can F2 fill the five `+` fields in D4? F3 needs them to detect delays. What does `Service_Key` hold? List the allowed `Status_Label` values.
 - **Ruiying and Qinsheng:** agree on the single `f3_disruptions` row above, and list the allowed `DIS_Severity` and `DIS_Status` values.
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
-- **Manjia, Mingyue and Peng Kan:** the Level 0 DFD sends journey options from F4 to F5, but no collection holds them. Proposed: `f4_journeyPlans`, readable only by the commuter who owns it. `f5_alerts` must also be readable by commuters.
-- **Gefei, Manjia, Peng Kan:** rows not received.
+- **Manjia, Mingyue and Peng Kan:** the Level 0 DFD sends journey options from F4 to F5, but no collection holds them. Proposed: `f4_journeyPlans`, readable only by the signed-in user who owns it, in F4 and F5. Peng Kan agrees; F4 to confirm and send the fields.
+- **Peng Kan:** which DFD store and fields does `f5_deliveryChannels` have? List the allowed `ALERT_STATE`, `DELIVERY_STATUS` and `QUEUE_STATUS` values. Is one alert per disruption, overwritten, OK?
+- **Gefei, Manjia:** rows not received.

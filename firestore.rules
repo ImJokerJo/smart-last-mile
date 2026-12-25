@@ -107,6 +107,9 @@ service cloud.firestore {
     match /f4_walkingLinks/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
 
     // ---------- F5 (8e) ----------
-    // Waiting for Peng Kan's CONTRACT.md rows.
+    match /f5_disruptionAlerts/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f5_alertDispatchLogs/{id} { allow read: if hasRole(['dispatcher', 'admin']); allow create: if isAdmin(); } // audit log
+    match /f5_deliveryRetryQueues/{id} { allow read: if hasRole(['dispatcher', 'admin']); allow write: if isAdmin(); }
+    match /f5_deliveryChannels/{id} { allow read: if hasRole(['dispatcher', 'admin']); allow write: if isAdmin(); }
   }
 }
