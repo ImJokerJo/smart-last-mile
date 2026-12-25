@@ -1,17 +1,21 @@
 import { useState } from 'react'
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth'
-import { auth } from './firebase'
+import { app, auth } from './firebase'
 import { useAuth } from './auth'
 
 export default function Login() {
-  const { user, role } = useAuth()
+  const { user, role, error: profileError } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
+  if (app.options.apiKey === 'REPLACE_ME') return (
+    <p className="card error">Firebase is not set up yet, so nobody can sign in. Integrator: see README, One-time setup.</p>
+  )
   if (user) return (
     <section className="card">
-      <p>Signed in as <b>{user.email}</b> ({role})</p>
+      <p>Signed in as <b>{user.email}</b> ({role ?? 'no role'})</p>
+      {profileError && <p className="error" role="alert">Could not load your profile: {profileError}</p>}
       <button onClick={() => signOut(auth)}>Sign out</button>
     </section>
   )
