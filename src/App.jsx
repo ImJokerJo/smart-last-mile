@@ -1,6 +1,7 @@
 // The shell: one nav for all five modules. Integrator owns this file.
 // HashRouter because GitHub Pages cannot rewrite deep links to index.html.
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
+import Home from './Home'
 import Login from './shared/Login'
 import F1 from './modules/f1'
 import F2 from './modules/f2'
@@ -20,7 +21,7 @@ export default function App() {
   return (
     <HashRouter>
       <header>
-        <span className="brand">Smart Last Mile</span>
+        <Link className="brand" to="/">Smart Last Mile</Link>
         <nav className="row">
           {MODULES.map((m) => <NavLink key={m.path} to={`/${m.path}`}>{m.label}</NavLink>)}
           <NavLink to="/login">Account</NavLink>
@@ -34,15 +35,5 @@ export default function App() {
         </Routes>
       </main>
     </HashRouter>
-  )
-}
-
-function Home() {
-  return (
-    <section className="card">
-      <h1>Smart Last Mile</h1>
-      <p>Reliable, real-time last-mile information for UM commuters between LRT stations and campus.</p>
-      <p className="muted">Data flows F1 Acquire → F2 Validate → F3 Detect → F4 Plan → F5 Guide.</p>
-    </section>
   )
 }

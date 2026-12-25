@@ -8,7 +8,7 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { checkFeed, fetchFeed, onlyNew } from '../scripts/feed.js'
 
 const now = Date.now(), t = Math.floor(now / 1000)
-const known = { routes: new Set(['R1']), trips: new Map([['T1', 'R1']]), now }
+const known = { routes: new Map([['R1', 'R1']]), trips: new Map([['T1', 'R1']]), now }
 
 test('reads a real protobuf feed over HTTP and keeps only monitored routes', async () => {
   const { FeedMessage } = gtfs.transit_realtime
@@ -26,6 +26,13 @@ test('reads a real protobuf feed over HTTP and keeps only monitored routes', asy
     assert.equal(r.completeness, 100)
     await assert.rejects(fetchFeed(`${base}/busy`), /429/)
   } finally { server.close() }
+})
+
+test('T815: the feed uses the short name, the timetable a number, and the timetable id is stored', () => {
+  const bus = (id, tripId) => ({ vehicle: { trip: { tripId, routeId: 'T815' }, vehicle: { id }, position: { latitude: 3.1, longitude: 101.6 }, timestamp: t } })
+  const r = checkFeed({ header: { timestamp: t }, entity: [bus('A', '261218020072S13'), bus('B', 'new trip')] },
+    { routes: new Map([['T815', '30000016'], ['30000016', '30000016']]), trips: new Map([['261218020072S13', '30000016']]), now })
+  assert.deepEqual(r.positions.map((p) => [p.VEH_ID, p.RTE_ID, p.VP_MatchStatus]), [['A', '30000016', 'matched'], ['B', '30000016', 'unmatched trip']])
 })
 
 test('out-of-date feed is an outage; missing fields are named', () => {

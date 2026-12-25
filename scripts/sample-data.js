@@ -38,7 +38,7 @@ export function sampleData(now = Date.now()) {
     // Fixed id (not VEH_ID_VP_FeedTimestamp) so reseeding overwrites.
     out[`f1_vehiclePositions/${VEH_ID}`] = {
       VEH_ID, VP_FeedTimestamp: ago(min), FP_ID: 'SAMPLE_POLL', TRP_ID, RTE_ID: out[`f1_trips/${TRP_ID}`]?.RTE_ID ?? 'SAMPLE_T789', VP_Latitude: stops[stop][2], VP_Longitude: stops[stop][3],
-      VP_Bearing: 90, VP_Speed: 6, VP_ReceivedAt: ago(min), VP_SourceLabel: 'sample', VP_MatchStatus,
+      VP_Bearing: 90, VP_Speed: 22, VP_ReceivedAt: ago(min), VP_SourceLabel: 'sample', VP_MatchStatus,
     }
   }
 
@@ -69,6 +69,11 @@ export function sampleData(now = Date.now()) {
   out[`f3_disruptions/${dis}`] = {
     DIS_ID: dis, RTE_ID: 'SAMPLE_T789', STP_ID: 'SAMPLE_S2', DT_ID: 'SAMPLE_DELAY', DIS_Severity: 'moderate', DIS_Source: 'live vs schedule', DIS_Status: 'active',
     DIS_CurrentDelayMin: 12, DIS_EstDurationMin: 30, DIS_FirstBreachAt: ago(6), DIS_DetectedAt: ago(5), DIS_LastUpdatedAt: ago(1), DIS_ClearedAt: null,
+  }
+
+  out[`f5_disruptionAlerts/${dis}`] = {
+    ALERT_ID: dis, DISRUPTION_ID: dis, STATUS_ID: status, WHAT_IS_DISRUPTED: 'T789 is running about 12 minutes late at Sample Campus Gate', DURATION_TEXT: 'Expected to last about 30 minutes',
+    ACTION_GUIDANCE_TEXT: 'Take T815 from Sample LRT Station instead', M06_COMPLETE_FLAG: true, ALERT_STATE: 'ACTIVE', CREATED_AT: ago(1),
   }
 
   out['f4_campusPlaces/SAMPLE_FAC'] = { CPL_ID: 'SAMPLE_FAC', CPL_Name: 'Sample Faculty', CPL_Type: 'faculty' }

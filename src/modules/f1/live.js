@@ -21,8 +21,8 @@ export function liveView(positions, route, now) {
 
 export const isMatched = (p) => p.VP_MatchStatus !== 'unmatched trip'
 
-// GTFS-Realtime speed is in metres per second.
-export const speedText = (speed) => (speed == null ? null : `${Math.round(speed * 3.6)} km/h`)
+// The GTFS standard says metres per second, but this feed sends km/h (checked against bus movement on 25 Dec 2026).
+export const speedText = (speed) => (speed == null ? null : `${Math.round(speed)} km/h`)
 
 export function ageText(ms) {
   const s = Math.max(0, Math.round(ms / 1000)) // a bus clock can run slightly ahead of ours

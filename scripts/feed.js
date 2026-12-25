@@ -11,7 +11,7 @@ export async function fetchFeed(url) {
   return FeedMessage.toObject(FeedMessage.decode(new Uint8Array(await res.arrayBuffer())), { longs: Number })
 }
 
-// routes: Set of monitored RTE_ID. trips: Map of TRP_ID to RTE_ID. now: milliseconds.
+// routes: Map of the names the feed may use for a monitored route to its RTE_ID. trips: Map of TRP_ID to RTE_ID. now: milliseconds.
 export function checkFeed(feed, { routes, trips, now }) {
   const headerTime = feed.header?.timestamp
   if (!headerTime || now / 1000 - headerTime > MAX_AGE_S) return { outage: 'feed is out of date' }
@@ -22,8 +22,8 @@ export function checkFeed(feed, { routes, trips, now }) {
     if (!v) continue
     const TRP_ID = v.trip?.tripId
     // A record whose route is in neither the feed nor our timetable cannot be tied to a monitored route, so it is skipped.
-    const route = v.trip?.routeId || trips.get(TRP_ID)
-    if (!routes.has(route)) continue
+    const route = trips.get(TRP_ID) ?? routes.get(v.trip?.routeId)
+    if (!route) continue
     received++
 
     const VEH_ID = v.vehicle?.id

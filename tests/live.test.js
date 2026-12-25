@@ -38,6 +38,6 @@ test('route filter keeps a bus whose trip is unmatched, because the feed still n
 })
 
 test('labels: speed in km/h or nothing, age never negative', () => {
-  assert.deepEqual([speedText(10), speedText(0), speedText(null)], ['36 km/h', '0 km/h', null])
+  assert.deepEqual([speedText(10), speedText(0), speedText(null)], ['10 km/h', '0 km/h', null])
   assert.deepEqual([ageText(-3000), ageText(20000), ageText(59900), ageText(185000)], ['0 s ago', '20 s ago', '1 min ago', '3 min ago'])
 })

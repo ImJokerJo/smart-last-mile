@@ -29,6 +29,8 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 | D7 Trip Logs | `f1_tripLogs` | Log_ID, Commuter_ID, Start_Time, End_Time, Origin_Zone, Destination_Zone, Mode, Consent_Status, Notice_Version, Consent_Time, Received_At, Retain_Until | `Log_ID` | commuter (own) | the same commuter only, in F1 and F4 |
 | D7 | `f1_tripLogs/{Log_ID}/points`+ | Log_ID, Commuter_ID+, Sequence_No, Latitude, Longitude, Recorded_At | `Sequence_No` | commuter (own) | the same commuter only, in F1 and F4 |
 
+`VP_Speed` is in km/h, as the bus feed sends it (real feed checked 25 Dec).
+
 `TRP_HeadwayMin` is the planned number of minutes between buses, for a trip with no fixed times. It is `null` for a trip with fixed times. T789 has no fixed times in the official timetable, only a bus about every 15 minutes. For such a trip, use `stopTimes` for the stop order and the travel time between stops, not as clock times.
 
 ### F2 (8b)
@@ -99,6 +101,8 @@ Allowed values: `ALERT_STATE` is `ACTIVE` or `RESOLVED`. `DELIVERY_STATUS` is `S
 `ATTEMPT_SEQ` keeps counting up per alert and channel, also when a changed or reopened alert is sent again, because an existing log cannot be overwritten. A retry queue record keeps the `ATTEMPT_SEQ` of the attempt that first failed.
 
 ### Shared
+The home screen (`src/Home.jsx`, integrator) reads `f5_disruptionAlerts` where `ALERT_STATE` is `ACTIVE`, plus `f1_vehiclePositions` and `f1_routes` for the live map. It writes nothing.
+
 `users/{uid}` = `{ email, role, createdAt }`, created at first login by `src/shared/auth.jsx`. It is the physical table for the REPORTER, COMMUTER and PLATFORM ADMIN entities.
 
 ## How Part 2 names map to D4 and D5
