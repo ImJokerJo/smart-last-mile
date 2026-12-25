@@ -7,7 +7,7 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 2. **Shared identifiers have one name everywhere** (they come from F1's D2): `RTE_ID` route, `TRP_ID` trip, `ST_Sequence` stop order within a trip, `STP_ID` stop (same value as `ST_StopID` in `stopTimes`), `VEH_ID` vehicle.
 3. **A person's ID is the Firebase `uid`.** Role lives only in `users/{uid}`; do not store a second copy.
 4. **D1-D8 are the group's stores.** D9 and above are local to one module, so write them as F2-D9, F3-D9 and so on. Nobody renumbers their Part 2 report.
-5. **Processing (F2 validation, F3 detection, F5 alerts) runs in the browser on an admin's open page**: automatically when new data arrives, plus a "Run now" button. So its output is written by `admin`. Keep only one admin page processing at a time, build document ids from the input (never random), and show "last updated" so stale results are visible.
+5. **Processing (F2 validation, F3 detection, F4 fallback statistics, F5 alerts) runs in the browser on an admin's open page**: automatically when new data arrives, plus a "Run now" button. So its output is written by `admin`. Keep only one admin page processing at a time, build document ids from the input (never random), and show "last updated" so stale results are visible.
 6. **Rules and settings are edited by `admin`.** Bus Operator and Shuttle Dispatcher both map to the `dispatcher` role.
 7. **The free plan is shared: 20,000 writes and 50,000 reads a day for the whole team.** The live feed runs only for tests and demos. Overwrite current records instead of adding new ones, and put `where` and `limit` on every listener.
 8. **Where this file and AGENTS.md differ, this file wins.** Logs and audit trails (`f1_feedPolls`, `f1_timetableEdits`, `f2_conflictResolutions`, `f3_detectionCycles`, `f5_alertDispatchLogs`) are exempt from "update/delete".
@@ -57,6 +57,16 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 |---|---|---|---|---|---|
 | D6 Campus Connections | `f4_campusPlaces` | CPL_ID, CPL_Name, CPL_Type | `CPL_ID` | admin | F4 |
 | D6 | `f4_walkingLinks` | STP_ID, CPL_ID, WLK_Metres, WLK_StepFree, WLK_StepFreeFrom, WLK_StepFreeTo | `STP_ID_CPL_ID` | admin | F4 |
+| F4-D9 | `f4_transportModes` | TM_ID, TM_Name, TM_EmissionGPerKm, TM_FareBaseRM, TM_FarePerKmRM, TM_AvgSpeedKmh, TM_IsLastResort | `TM_ID` | admin | F4 |
+| F4-D9 | `f4_fallbackRules` | FR_ID, TM_ID, FR_RankOrder, FR_MaxWalkMin, FR_MinDisruptionMin, FR_StepFreeOK, FR_PoolFactor, FR_IsActive | `FR_ID` | admin | F4 |
+| F4-D9 | `f4_fallbackStats` | FR_ID, FS_PeriodStart, FS_PeriodEnd, FS_OfferedCount, FS_TakenCount, FS_SuccessRate, FS_UpdatedAt | `FR_ID_FS_PeriodStart` | admin (UC-4.2) | F4 |
+| F4-D10 | `f4_fallbackRequests` | RQ_ID, RQ_CommuterID, RQ_Origin, RQ_Destination, RQ_TravelTime, RQ_StepFreeRequired, RQ_Reason, RQ_ReceivedAt | `RQ_ID` | the signed-in user (own) | the same user and admin, in F4 |
+| F4-D10 | `f4_journeyPlans` | JP_ID, JP_CommuterID, JP_Source, JP_Rank, JP_Label, JP_TotalTimeMin, JP_DirectRoadMin, JP_PooledVanMin, JP_CostRM, JP_EmissionG, JP_OfferedAt, JP_Status+, RQ_ID, FR_ID, DIS_ID | `JP_ID` | the signed-in user (own) (UC-4.1, UC-4.2) | the same user and admin, in F4 and F5 |
+| F4-D10 | `f4_journeyPlans/{JP_ID}/offerLegs`+ | JP_ID, OL_Seq, OL_FromLabel, OL_ToLabel, OL_DistanceM, OL_DurationMin, TM_ID, OL_StopID, OL_PlaceID | `OL_Seq` | the signed-in user (own) | the same user and admin, in F4 and F5 |
+
+F4 and F5 run in the user's own browser session, so owner-only access still lets F5 show the user their own plans. Every listener needs `where('JP_CommuterID', '==', uid)` (or `RQ_CommuterID`), or Firestore refuses it. The daily evaluation (4.2.7) runs on an admin's open page.
+
+`JP_Source` is `plan` (UC-4.1) or `fallback` (UC-4.2). In a `plan`, RQ_ID, FR_ID and DIS_ID are empty text. `JP_Status`+ is `offered`, then `taken` when the user picks it, which is what FS_TakenCount counts. It is the only field that can change after saving. `OL_StopID` holds an `STP_ID` and `OL_PlaceID` holds a `CPL_ID`. Save JP_OfferedAt and RQ_ReceivedAt with `serverTimestamp()`. Leave JP_CommuterID and RQ_CommuterID out of CSV exports.
 
 ### F5 (8e)
 | Store | Collection | Fields | Document id | Written by | Read by |
@@ -91,5 +101,7 @@ Allowed values: `ALERT_STATE` is `ACTIVE` or `RESOLVED`. `DELIVERY_STATUS` is `S
 - **Kaihua:** can F2 fill the five `+` fields in D4? F3 needs them to detect delays. What does `Service_Key` hold? List the allowed `Status_Label` values.
 - **Ruiying and Qinsheng:** agree on the single `f3_disruptions` row above, and list the allowed `DIS_Severity` and `DIS_Status` values.
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
-- **Manjia, Mingyue and Peng Kan:** the Level 0 DFD sends journey options from F4 to F5, but no collection holds them. Proposed: `f4_journeyPlans`, readable only by the signed-in user who owns it, in F4 and F5. Peng Kan agrees; F4 to confirm and send the fields.
-- **Gefei, Manjia:** rows not received.
+- **Mingyue:** UC-4.1 saves its normal plans in `f4_journeyPlans` with the same `JP_` fields. OK? Manjia's ERD also has a D6 entity CAMPUS UPDATE (key CUP_ID) that is not in your rows. Is a `f4_campusUpdates` collection needed?
+- **Manjia:** are `JP_Status` and the `offerLegs` sub-collection OK?
+- **Peng Kan:** does F5 need any other field from `f4_journeyPlans`?
+- **Gefei:** rows not received.

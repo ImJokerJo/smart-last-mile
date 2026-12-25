@@ -105,6 +105,58 @@ service cloud.firestore {
     // ---------- F4 (8d) ----------
     match /f4_campusPlaces/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
     match /f4_walkingLinks/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f4_transportModes/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f4_fallbackRules/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /f4_fallbackStats/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
+
+    // Requests and plans show where a person travels: private to that person and admin.
+    function text(field) { // optional: absent, or at most 200 characters
+      return request.resource.data.get(field, '') is string && request.resource.data.get(field, '').size() <= 200;
+    }
+    function amount(field) { // optional: absent, or zero and above
+      return request.resource.data.get(field, 0) is number && request.resource.data.get(field, 0) >= 0;
+    }
+    match /f4_fallbackRequests/{id} {
+      allow read, delete: if signedIn() && (resource.data.RQ_CommuterID == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['RQ_ID', 'RQ_CommuterID', 'RQ_Origin', 'RQ_Destination', 'RQ_TravelTime',
+             'RQ_StepFreeRequired', 'RQ_Reason', 'RQ_ReceivedAt'])
+        && request.resource.data.RQ_ID == id
+        && request.resource.data.RQ_CommuterID == request.auth.uid
+        && request.resource.data.RQ_ReceivedAt == request.time
+        && request.resource.data.get('RQ_StepFreeRequired', false) is bool
+        && text('RQ_Origin') && text('RQ_Destination') && text('RQ_Reason');
+    }
+    match /f4_journeyPlans/{id} {
+      allow read, delete: if signedIn() && (resource.data.JP_CommuterID == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['JP_ID', 'JP_CommuterID', 'JP_Source', 'JP_Rank', 'JP_Label', 'JP_TotalTimeMin',
+             'JP_DirectRoadMin', 'JP_PooledVanMin', 'JP_CostRM', 'JP_EmissionG', 'JP_OfferedAt', 'JP_Status', 'RQ_ID', 'FR_ID', 'DIS_ID'])
+        && request.resource.data.JP_ID == id
+        && request.resource.data.JP_CommuterID == request.auth.uid
+        && request.resource.data.JP_Source in ['plan', 'fallback']
+        && request.resource.data.JP_Status == 'offered'
+        && request.resource.data.JP_OfferedAt == request.time
+        && amount('JP_Rank') && amount('JP_TotalTimeMin') && amount('JP_DirectRoadMin') && amount('JP_PooledVanMin')
+        && amount('JP_CostRM') && amount('JP_EmissionG')
+        && text('JP_Label') && text('RQ_ID') && text('FR_ID') && text('DIS_ID');
+      allow update: if signedIn() && resource.data.JP_CommuterID == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['JP_Status'])
+        && request.resource.data.JP_Status in ['offered', 'taken'];
+
+      match /offerLegs/{seq} {
+        function plan() { return /databases/$(database)/documents/f4_journeyPlans/$(id); }
+        allow read, delete: if signedIn() && (get(plan()).data.JP_CommuterID == request.auth.uid || isAdmin());
+        // getAfter: a plan and its legs can be saved in one batch.
+        allow create: if signedIn() && getAfter(plan()).data.JP_CommuterID == request.auth.uid
+          && request.resource.data.keys().hasOnly(['JP_ID', 'OL_Seq', 'OL_FromLabel', 'OL_ToLabel', 'OL_DistanceM', 'OL_DurationMin',
+               'TM_ID', 'OL_StopID', 'OL_PlaceID'])
+          && request.resource.data.JP_ID == id
+          && string(request.resource.data.OL_Seq) == seq
+          && amount('OL_DistanceM') && amount('OL_DurationMin')
+          && text('OL_FromLabel') && text('OL_ToLabel') && text('TM_ID') && text('OL_StopID') && text('OL_PlaceID');
+      }
+    }
 
     // ---------- F5 (8e) ----------
     match /f5_disruptionAlerts/{id} { allow read: if signedIn(); allow write: if isAdmin(); }
