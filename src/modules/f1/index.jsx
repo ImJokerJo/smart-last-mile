@@ -1,21 +1,27 @@
 // F1 Acquire Transport Data - owned by 8a Kan Yip Phang, Ruan Xinyi. Collections: see CONTRACT.md.
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import { useAuth } from '../../shared/auth'
-import Timetable from './Timetable'
+// Extensions matter: on Windows './Timetable' also matches timetable.js.
+import FeedQuality from './FeedQuality.jsx'
+import LiveBuses from './LiveBuses.jsx'
+import Timetable from './Timetable.jsx'
 
 export default function Module() {
-  const { user, loading } = useAuth()
+  const { user, role, loading } = useAuth()
   if (loading) return <p className="muted">Loading…</p>
   if (!user) return <p className="card">Please <Link to="/login">sign in</Link> to see transport data.</p>
-  return (
+  return <>
+    <nav className="row card" aria-label="F1 screens">
+      <NavLink to="/f1/live">Live buses</NavLink>
+      <NavLink to="/f1/timetable">Timetable</NavLink>
+      {role === 'admin' && <NavLink to="/f1/feed">Feed quality</NavLink>}
+    </nav>
     <Routes>
+      <Route path="live" element={<LiveBuses />} />
       <Route path="timetable" element={<Timetable />} />
-      <Route path="*" element={
-        <section className="card">
-          <h2>F1 Acquire Transport Data</h2>
-          <p><Link to="/f1/timetable">Timetable</Link> (UC-1.2)</p>
-          <p className="muted">Still to build: live buses and feed quality (UC-1.1), report a problem (UC-1.3).</p>
-        </section>} />
+      <Route path="feed" element={<FeedQuality />} />
+      {/* Still to build: report a problem (UC-1.3). */}
+      <Route path="*" element={<Navigate to="/f1/live" replace />} />
     </Routes>
-  )
+  </>
 }

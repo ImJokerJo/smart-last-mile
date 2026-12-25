@@ -8,7 +8,7 @@
     "dev:local": "firebase emulators:exec --only auth,firestore --project demo-slm \"node scripts/seed.js && vite --mode emulator\"",
     "build": "vite build",
     "preview": "vite preview",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-slm \"node --test --test-concurrency=1 tests/rules.test.js tests/seed.test.js tests/timetable.test.js tests/ingest.test.js\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-slm \"node --test --test-concurrency=1 tests/rules.test.js tests/seed.test.js tests/timetable.test.js tests/ingest.test.js tests/live.test.js tests/feedQuality.test.js\"",
     "seed": "node scripts/seed.js",
     "ingest": "node scripts/ingest.js"
   },
