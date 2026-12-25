@@ -55,8 +55,8 @@ export function sampleData(now = Date.now()) {
 
   const status = `${T1}_${day}`
   out[`f2_validatedServiceStatuses/${status}`] = {
-    Status_ID: status, Service_Key: T1, RTE_ID: 'SAMPLE_T789', TRP_ID: T1, VEH_ID: 'SAMPLE_BUS1', Last_Stop_Seq: 1, Observed_At: ago(1),
-    Status_Label: 'live', Selected_Source_Type: 'vehicle position', Confidence_Band: 'high', Effective_At: ago(1), Published_At: ago(0), Resolution_ID: null,
+    Status_ID: status, Service_Key: status, RTE_ID: 'SAMPLE_T789', TRP_ID: T1, VEH_ID: 'SAMPLE_BUS1', Last_Stop_Seq: 1, Observed_At: ago(1),
+    Status_Label: 'single-source', Selected_Source_Type: 'vehicle position', Confidence_Band: 'high', Effective_At: ago(1), Published_At: ago(0), Resolution_ID: null,
   }
   out['f2_sourceTrustRules/SAMPLE_RULE1'] = {
     Rule_ID: 'SAMPLE_RULE1', Source_Type: 'vehicle position', Priority_Rank: 1, Reliability_Weight: 0.9, Freshness_Window: 120,

@@ -89,7 +89,7 @@ test('F2-F4: published data is readable when signed in, internal data is admin o
   const published = ['f2_validatedServiceStatuses', 'f3_disruptions', 'f3_disruptionTypes', 'f4_campusPlaces', 'f4_walkingLinks',
     'f4_transportModes', 'f4_fallbackRules', 'f4_fallbackStats']
   const internal = ['f2_conflictResolutions', 'f2_conflictEvidences', 'f2_sourceTrustRules', 'f3_externalEvents', 'f3_eventRouteImpacts',
-    'f3_detectionCycles', 'f3_deviationObservations', 'f3_confirmationRules', 'f3_reportClusters', 'f3_clusterReports']
+    'f3_detectionCycles', 'f3_deviationObservations', 'f3_confirmationRules', 'f3_reportClusters', 'f3_clusterReports', 'f4_campusUpdates']
   for (const c of [...published, ...internal]) {
     await assertSucceeds(setDoc(doc(as('admin1'), `${c}/x`), { a: 1 }))
     await assertFails(setDoc(doc(as('com2'), `${c}/y`), { a: 1 }))
@@ -151,6 +151,7 @@ test('F4 plans and legs: private to their owner and admin, only the status can c
   await assertFails(updateDoc(p('dsp1'), { JP_Status: 'taken' }))
   await assertFails(updateDoc(p('com2'), { JP_CostRM: 0 }))
   await assertSucceeds(updateDoc(p('com2'), { JP_Status: 'taken' }))
+  await assertFails(updateDoc(p('com2'), { JP_Status: 'offered' }))
 })
 
 test('F4 fallback requests: private to their owner and admin', async () => {

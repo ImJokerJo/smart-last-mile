@@ -37,6 +37,12 @@ Mirrors the Group 8 Level 0 DFD (Part 2). Each data store becomes one or more Fi
 | F2-D9 | `f2_conflictEvidences` | Resolution_ID, Evidence_No, VEH_ID+, Position_Timestamp, Report_ID, TRP_ID+, Rule_ID, Observed_Value, Observed_At, Evidence_Weight, Freshness_Flag | `Resolution_ID_Evidence_No` | admin (UC-2.2) | F2 |
 | F2-D10 | `f2_sourceTrustRules` | Rule_ID, Source_Type, Priority_Rank, Reliability_Weight, Freshness_Window, Effective_From, Effective_To, Rule_Status | `Rule_ID` | admin | F2 |
 
+`Service_Key` = `TRP_ID_yyyymmdd`, the same value as `Status_ID`. The date is the Malaysia date on which the trip starts, so a trip that runs past midnight keeps one key.
+
+`Status_Label` says how well the sources agree, not whether the bus is late: `consistent` (several sources agree), `single-source` (only one valid source), `resolved` (a conflict was settled by source reliability and evidence) or `unresolved` (not enough evidence).
+
+F2 works out `Last_Stop_Seq` from the bus position and the trip's `stopTimes`. `TRP_ID` is always filled, because it is part of the id. Any other `+` field F2 cannot fill reliably is `null`, so readers must handle `null`. F3 skips the delay check when `Last_Stop_Seq` is `null`.
+
 ### F3 (8c)
 | Store | Collection | Fields | Document id | Written by | Read by |
 |---|---|---|---|---|---|
@@ -57,16 +63,17 @@ UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means 
 |---|---|---|---|---|---|
 | D6 Campus Connections | `f4_campusPlaces` | CPL_ID, CPL_Name, CPL_Type | `CPL_ID` | admin | F4 |
 | D6 | `f4_walkingLinks` | STP_ID, CPL_ID, WLK_Metres, WLK_StepFree, WLK_StepFreeFrom, WLK_StepFreeTo | `STP_ID_CPL_ID` | admin | F4 |
+| D6 | `f4_campusUpdates` | CUP_ID, CUP_InfoType, CUP_SourceRef, CUP_ReceivedAt, CUP_ValidationStatus, CUP_RejectReason | `CUP_ID` | admin | F4 admin |
 | F4-D9 | `f4_transportModes` | TM_ID, TM_Name, TM_EmissionGPerKm, TM_FareBaseRM, TM_FarePerKmRM, TM_AvgSpeedKmh, TM_IsLastResort | `TM_ID` | admin | F4 |
 | F4-D9 | `f4_fallbackRules` | FR_ID, TM_ID, FR_RankOrder, FR_MaxWalkMin, FR_MinDisruptionMin, FR_StepFreeOK, FR_PoolFactor, FR_IsActive | `FR_ID` | admin | F4 |
 | F4-D9 | `f4_fallbackStats` | FR_ID, FS_PeriodStart, FS_PeriodEnd, FS_OfferedCount, FS_TakenCount, FS_SuccessRate, FS_UpdatedAt | `FR_ID_FS_PeriodStart` | admin (UC-4.2) | F4 |
 | F4-D10 | `f4_fallbackRequests` | RQ_ID, RQ_CommuterID, RQ_Origin, RQ_Destination, RQ_TravelTime, RQ_StepFreeRequired, RQ_Reason, RQ_ReceivedAt | `RQ_ID` | the signed-in user (own) | the same user and admin, in F4 |
-| F4-D10 | `f4_journeyPlans` | JP_ID, JP_CommuterID, JP_Source, JP_Rank, JP_Label, JP_TotalTimeMin, JP_DirectRoadMin, JP_PooledVanMin, JP_CostRM, JP_EmissionG, JP_OfferedAt, JP_Status+, RQ_ID, FR_ID, DIS_ID | `JP_ID` | the signed-in user (own) (UC-4.1, UC-4.2) | the same user and admin, in F4 and F5 |
-| F4-D10 | `f4_journeyPlans/{JP_ID}/offerLegs`+ | JP_ID, OL_Seq, OL_FromLabel, OL_ToLabel, OL_DistanceM, OL_DurationMin, TM_ID, OL_StopID, OL_PlaceID | `OL_Seq` | the signed-in user (own) | the same user and admin, in F4 and F5 |
+| F4-D10 | `f4_journeyPlans` | JP_ID, JP_CommuterID, JP_Source, JP_Rank, JP_Label, JP_TotalTimeMin, JP_DirectRoadMin, JP_PooledVanMin, JP_CostRM, JP_EmissionG, JP_OfferedAt, JP_Status, RQ_ID, FR_ID, DIS_ID | `JP_ID` | the signed-in user (own): F4 creates, F5 sets JP_Status | the same user and admin, in F4 and F5 |
+| F4-D10 | `f4_journeyPlans/{JP_ID}/offerLegs` | JP_ID, OL_Seq, OL_FromLabel, OL_ToLabel, OL_DistanceM, OL_DurationMin, TM_ID, OL_StopID, OL_PlaceID | `OL_Seq` | the signed-in user (own) | the same user and admin, in F4 and F5 |
 
 F4 and F5 run in the user's own browser session, so owner-only access still lets F5 show the user their own plans. Every listener needs `where('JP_CommuterID', '==', uid)` (or `RQ_CommuterID`), or Firestore refuses it. The daily evaluation (4.2.7) runs on an admin's open page.
 
-`JP_Source` is `plan` (UC-4.1) or `fallback` (UC-4.2). In a `plan`, RQ_ID, FR_ID and DIS_ID are empty text. `JP_Status`+ is `offered`, then `taken` when the user picks it, which is what FS_TakenCount counts. It is the only field that can change after saving. `OL_StopID` holds an `STP_ID` and `OL_PlaceID` holds a `CPL_ID`. Save JP_OfferedAt and RQ_ReceivedAt with `serverTimestamp()`. Leave JP_CommuterID and RQ_CommuterID out of CSV exports.
+`JP_Source` is `plan` (UC-4.1) or `fallback` (UC-4.2). In a `plan`, RQ_ID, FR_ID and DIS_ID are empty text. `JP_Status` is `offered`, then F5 sets it to `taken` when the user picks that plan, which is what FS_TakenCount counts. That is the only change allowed after saving, and it cannot be undone. `OL_StopID` holds an `STP_ID` and `OL_PlaceID` holds a `CPL_ID`. Save JP_OfferedAt and RQ_ReceivedAt with `serverTimestamp()`. Leave JP_CommuterID and RQ_CommuterID out of CSV exports.
 
 ### F5 (8e)
 | Store | Collection | Fields | Document id | Written by | Read by |
@@ -98,9 +105,8 @@ Allowed values: `ALERT_STATE` is `ACTIVE` or `RESOLVED`. `DELIVERY_STATUS` is `S
 | Route_ID, Stop_ID, Trip_ID, Vehicle_ID | RTE_ID, STP_ID, TRP_ID, VEH_ID |
 
 ## Still open
-- **Kaihua:** can F2 fill the five `+` fields in D4? F3 needs them to detect delays. What does `Service_Key` hold? List the allowed `Status_Label` values.
 - **Ruiying and Qinsheng:** agree on the single `f3_disruptions` row above, and list the allowed `DIS_Severity` and `DIS_Status` values.
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
-- **Mingyue:** UC-4.1 saves its normal plans in `f4_journeyPlans` with the same `JP_` fields. OK? Manjia's ERD also has a D6 entity CAMPUS UPDATE (key CUP_ID) that is not in your rows. Is a `f4_campusUpdates` collection needed?
-- **Manjia:** are `JP_Status` and the `offerLegs` sub-collection OK?
+- **Mingyue:** UC-4.1 saves its normal plans in `f4_journeyPlans` with the same `JP_` fields. OK?
+- **Desmond:** does the real bus feed carry a stop sequence? If yes, F1 will pass it on, so F2 need not work it out.
 - **Gefei:** rows not received.
