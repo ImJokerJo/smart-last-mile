@@ -67,7 +67,7 @@ export function sampleData(now = Date.now()) {
   out['f3_confirmationRules/SAMPLE_RULE1'] = { RUL_ID: 'SAMPLE_RULE1', RUL_MinReporters: 2, RUL_WindowMinutes: 15, RUL_DefaultDurationMin: 30 }
   const dis = `SAMPLE_T789_SAMPLE_S2_SAMPLE_DELAY_${day}`
   out[`f3_disruptions/${dis}`] = {
-    DIS_ID: dis, RTE_ID: 'SAMPLE_T789', STP_ID: 'SAMPLE_S2', DT_ID: 'SAMPLE_DELAY', DIS_Severity: 'moderate', DIS_Source: 'live vs schedule', DIS_Status: 'active',
+    DIS_ID: dis, RTE_ID: 'SAMPLE_T789', STP_ID: 'SAMPLE_S2', DT_ID: 'SAMPLE_DELAY', DIS_Severity: 'medium', DIS_Source: 'live vs schedule', DIS_Status: 'confirmed',
     DIS_CurrentDelayMin: 12, DIS_EstDurationMin: 30, DIS_FirstBreachAt: ago(6), DIS_DetectedAt: ago(5), DIS_LastUpdatedAt: ago(1), DIS_ClearedAt: null,
   }
 

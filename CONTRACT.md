@@ -63,7 +63,9 @@ The bus feed has no stop sequence (real feed checked once, 25 Dec), so F2 works 
 | F3-D11 | `f3_reportClusters` | CLU_ID, RUL_ID, RTE_ID, STP_ID, CLU_WindowStart, CLU_ReporterCount, CLU_NoticeFlag, CLU_Status | `CLU_ID` | admin (UC-3.2) | F3 |
 | F3-D11 | `f3_clusterReports` | CLU_ID, CRP_ID, CRP_ReporterToken, CRP_ReportType, CRP_ReportedAt | `CRP_ID` = `Report_ID`+ | admin (UC-3.2) | F3 |
 
-When `TRP_HeadwayMin` is set, UC-3.1 checks the gap between buses (`DO_HeadwayGapMin`) and leaves `DO_DelayMin` as `null`. Otherwise it checks lateness against `stopTimes`.
+When `TRP_HeadwayMin` is set, UC-3.1 checks the gap between buses (`DO_HeadwayGapMin`) and leaves `DO_DelayMin` as `null`. `DIS_CurrentDelayMin` is then the gap minus `TRP_HeadwayMin`. Otherwise it checks lateness against `stopTimes`.
+
+`DIS_Status` is `suspected`, `confirmed` or `cleared`. `DIS_Severity` is `low`, `medium` or `high`. F4 and F5 act only on `confirmed`+, so a suspected problem does not alert anyone. When it becomes `cleared`, F5 sets its alert to `RESOLVED`.
 
 UC-3.1, UC-3.2 and 3.3 all write `f3_disruptions`. The shared document id means the same problem found twice updates one record. If it recurs the same day, reopen that record. Write it with `runTransaction`.
 
@@ -114,9 +116,9 @@ Allowed values: `ALERT_STATE` is `ACTIVE` or `RESOLVED`. `DELIVERY_STATUS` is `S
 | Route_ID, Stop_ID, Trip_ID, Vehicle_ID | RTE_ID, STP_ID, TRP_ID, VEH_ID |
 
 ## Still open
-- **Ruiying and Qinsheng:** agree on the single `f3_disruptions` row above, and list the allowed `DIS_Severity` and `DIS_Status` values.
+- **Qinsheng:** are the single `f3_disruptions` row and Ruiying's `DIS_Status` and `DIS_Severity` values OK? Ruiying has agreed.
+- **Manjia and Peng Kan:** F4 and F5 act only on `confirmed` disruptions. OK?
 - **Xinyi:** `f1_reporters` and `f1_commuters` are replaced by `users`, and `f1_receipts` is dropped because its three fields are already in `f1_serviceReports` (D8 is the Feed Ingestion Log). Any objection?
 - **Mingyue:** UC-4.1 saves its normal plans in `f4_journeyPlans` with the same `JP_` fields. OK?
 - **Kaihua and Gefei:** `Service_Key` now includes the bus, so two buses on one trip do not overwrite each other. OK?
-- **Ruiying:** for a trip with `TRP_HeadwayMin`, UC-3.1 checks the gap between buses, not lateness. OK? What does `DIS_CurrentDelayMin` hold then? Suggested: the gap minus `TRP_HeadwayMin`.
 - **Gefei:** are the `+` ids and `Quality_Report_ID` OK? Is one report per cycle enough?
