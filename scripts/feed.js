@@ -4,6 +4,7 @@ import gtfs from 'gtfs-realtime-bindings'
 const { FeedMessage } = gtfs.transit_realtime
 const MAX_AGE_S = 120 // E1: an older feed counts as an outage
 
+// shortcut: GTFS-Realtime requires latitude and longitude, so one record without them fails the whole decode and logs an outage; decode record by record if that ever shows up.
 export async function fetchFeed(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -41,4 +42,11 @@ export function checkFeed(feed, { routes, trips, now }) {
   }
   const completeness = received ? Math.round((positions.length / received) * 1000) / 10 : null
   return { headerTime, received, positions, issues, completeness }
+}
+
+// A bus that has not reported again since the last poll adds nothing: skip its position and its unmatched-trip issue to save writes.
+export function onlyNew({ positions, issues }, lastSeen) {
+  const fresh = positions.filter((p) => lastSeen[p.VEH_ID] !== p.VP_FeedTimestamp)
+  const ids = new Set(fresh.map((p) => p.VEH_ID))
+  return { positions: fresh, issues: issues.filter((i) => i.II_IssueType !== 'unmatched trip' || ids.has(i.II_VehicleRef)) }
 }

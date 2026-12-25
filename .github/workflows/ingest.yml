@@ -12,6 +12,7 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     timeout-minutes: 70
+    environment: live-feed # holds the key; only main may use it
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

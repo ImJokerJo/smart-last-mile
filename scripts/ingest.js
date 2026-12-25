@@ -2,7 +2,7 @@
 // Options: --minutes=10, --replay (made-up feed, no internet), --interval=30 (seconds), --live (real database).
 import { Timestamp } from 'firebase-admin/firestore'
 import { db } from './db.js'
-import { checkFeed, fetchFeed } from './feed.js'
+import { checkFeed, fetchFeed, onlyNew } from './feed.js'
 import { replayFeeds } from './replay.js'
 
 const option = (name, fallback) => Number(process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback)
@@ -15,6 +15,7 @@ if (!replay && interval < 30000) throw new Error('The live feed allows 4 request
 
 const routes = new Set((await db.collection('f1_routes').where('RTE_IsMonitored', '==', true).get()).docs.map((d) => d.id))
 if (!routes.size) throw new Error('No monitored routes in f1_routes. Load the timetable first.')
+if (routes.size > 30) throw new Error(`${routes.size} routes are monitored. The job can handle 30: turn RTE_IsMonitored off for the rest.`)
 const trips = new Map((await db.collection('f1_trips').where('RTE_ID', 'in', [...routes]).get()).docs.map((d) => [d.id, d.data().RTE_ID]))
 console.log(`Monitoring ${routes.size} routes and ${trips.size} trips.`)
 
@@ -37,21 +38,22 @@ async function poll(category, getFeed) {
     if (failures[category] === 3) console.log(`ALERT ${category}: feed is down`)
   } else {
     failures[category] = 0
-    const { positions, issues, received, completeness, headerTime } = result
+    const { positions, received, completeness, headerTime } = result
+    const fresh = onlyNew(result, lastSeen)
     const low = completeness !== null && completeness < 95 // Alt 2.1
     batch.set(ref, {
       ...log, FP_HeaderTimestamp: Timestamp.fromMillis(headerTime * 1000), FP_RecordsReceived: received, FP_RecordsAccepted: positions.length,
       FP_RecordsRejected: received - positions.length, FP_CompletenessPct: completeness, FP_Status: low ? 'low completeness' : 'ok',
     })
-    issues.forEach((issue, i) => batch.set(ref.collection('ingestionIssues').doc(String(i + 1)), { FP_ID, II_Seq: i + 1, ...issue, II_LoggedAt: Timestamp.fromMillis(now) }))
-    for (const p of positions) {
-      if (lastSeen[p.VEH_ID] === p.VP_FeedTimestamp) continue // bus has not reported again: save a write
+    fresh.issues.forEach((issue, i) => batch.set(ref.collection('ingestionIssues').doc(String(i + 1)), { FP_ID, II_Seq: i + 1, ...issue, II_LoggedAt: Timestamp.fromMillis(now) }))
+    for (const p of fresh.positions) {
       batch.set(db.doc(`f1_vehiclePositions/${`${p.VEH_ID}_${p.VP_FeedTimestamp}`.replaceAll('/', '-')}`), {
         ...p, FP_ID, VP_FeedTimestamp: Timestamp.fromMillis(p.VP_FeedTimestamp * 1000), VP_ReceivedAt: Timestamp.fromMillis(now),
         VP_SourceLabel: replay ? 'replay' : `GTFS-Realtime ${category}`,
       })
     }
-    console.log(`${category}: ${received} received, ${positions.length} accepted, ${issues.length} issues, ${completeness ?? '-'}% complete`)
+    console.log(`${category}: ${received} received, ${positions.length} accepted, ${fresh.issues.length} new issues, ${completeness ?? '-'}% complete`)
+    if (!received) console.log(`${category}: no bus on a monitored route. Check that the timetable matches this feed.`)
     if (low) console.log(`ALERT ${category}: completeness is below 95%`)
   }
   await batch.commit()
@@ -64,6 +66,9 @@ const polls = steps ? steps.length : Math.floor((option('minutes', 10) * 60000) 
 for (let i = 0; i < polls; i++) {
   const started = Date.now()
   for (const c of categories)
-    await poll(c, steps ? async () => steps[i](started / 1000) : () => fetchFeed(API + c)).catch((err) => console.error(`${c}: could not save, ${err.message}`))
+    await poll(c, steps ? async () => steps[i](started / 1000) : () => fetchFeed(API + c)).catch((err) => {
+      console.error(`${c}: could not save, ${err.message}`)
+      process.exitCode = 1 // so the workflow shows red
+    })
   if (i < polls - 1) await new Promise((r) => setTimeout(r, Math.max(0, interval - (Date.now() - started))))
 }

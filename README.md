@@ -32,11 +32,11 @@ npm run test:rules   # Firestore rules tests (needs Java 11+)
 Made-up records so every module can be built before the live feed runs. All ids start with `SAMPLE_`.
 1. Firebase Console: Project settings > Service accounts > Generate new private key. Save it **outside** this folder. Never commit it or paste it into an AI.
 2. `GOOGLE_APPLICATION_CREDENTIALS=<path to key> npm run seed -- --live` (PowerShell: `$env:GOOGLE_APPLICATION_CREDENTIALS="<path>"; npm run seed -- --live`).
-3. Run it again for fresh times. Add `--remove` to delete today's sample records.
+3. Run it again for fresh times. Add `--remove` to delete all sample and replay records.
 
 ## Live feed job (F1, integrator)
-1. GitHub: Settings > Secrets and variables > Actions > New repository secret `FIREBASE_SERVICE_ACCOUNT`. Paste the whole service-account key file (see Sample data, step 1).
-2. Load the sample data or the real timetable first. The job needs monitored routes.
+1. GitHub: Settings > Environments > New environment `live-feed`. Under Deployment branches choose **Selected branches** and add `main` only. Then add the environment secret `FIREBASE_SERVICE_ACCOUNT` and paste the whole service-account key file (see Sample data, step 1). Do **not** save it as a repository secret: any collaborator's branch could read it, and this key bypasses all security rules.
+2. `replay` needs the sample data loaded. `live` needs the real timetable, at most 30 monitored routes.
 3. GitHub: Actions > **Live feed** > Run workflow. `replay` plays a made-up feed that shows every normal and error case. `live` reads data.gov.my every 30 seconds.
 
 data.gov.my allows 4 requests a minute and the job uses all 4, so never run two live copies.
