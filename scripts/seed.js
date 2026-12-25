@@ -1,22 +1,25 @@
 // Writes (or with --remove, deletes) the sample records. See README "Sample data".
-import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
-import { getFirestore } from 'firebase-admin/firestore'
+import { FieldPath } from 'firebase-admin/firestore'
+import { db } from './db.js'
 import { sampleData } from './sample-data.js'
 
-const emulator = process.env.FIRESTORE_EMULATOR_HOST
-if (!emulator && !process.argv.includes('--live')) {
-  console.error('This writes to the real database. Add --live if you mean it.')
-  process.exit(1)
-}
-initializeApp(emulator ? { projectId: process.env.GCLOUD_PROJECT } : { credential: applicationDefault() })
-
-const db = getFirestore()
-const batch = db.batch()
-const remove = process.argv.includes('--remove')
 const docs = Object.entries(sampleData())
-for (const [path, data] of docs) remove ? batch.delete(db.doc(path)) : batch.set(db.doc(path), data)
-await batch.commit()
+const remove = process.argv.includes('--remove')
+if (remove) {
+  // By id prefix, so records from earlier days and replays go too. recursiveDelete also takes stop times and issues.
+  const queries = [...new Set(docs.map(([path]) => path.split('/')[0]))]
+    .map((c) => db.collection(c).orderBy(FieldPath.documentId()).startAt('SAMPLE_').endAt('SAMPLE_\uf8ff'))
+  queries.push(db.collection('f1_feedPolls').where('FP_FeedCategory', '==', 'replay'))
+  let count = 0
+  for (const q of queries) for (const d of (await q.get()).docs) { await db.recursiveDelete(d.ref); count++ }
+  console.log(`Removed ${count} sample records.`)
+} else {
+  const batch = db.batch()
+  for (const [path, data] of docs) batch.set(db.doc(path), data)
+  await batch.commit()
+  console.log(`Wrote ${docs.length} sample records.`)
+}
 // Test accounts exist only on the emulator.
 if (process.env.FIREBASE_AUTH_EMULATOR_HOST && !remove)
   for (const role of ['commuter', 'dispatcher', 'admin']) {
@@ -24,4 +27,3 @@ if (process.env.FIREBASE_AUTH_EMULATOR_HOST && !remove)
     const { uid } = await getAuth().createUser({ email, password: 'password' })
     await db.doc(`users/${uid}`).set({ email, role, createdAt: new Date() })
   }
-console.log(`${remove ? 'Removed' : 'Wrote'} ${docs.length} sample records.`)

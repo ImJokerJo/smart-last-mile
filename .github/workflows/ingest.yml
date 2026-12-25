@@ -1,0 +1,25 @@
+# F1 live feed job. Started by hand (Actions > Live feed > Run workflow) for tests and the demo.
+# No schedule on purpose: all-day polling would use up the team's free Firestore quota.
+name: Live feed
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { type: choice, options: [replay, live], default: replay, description: 'replay = made-up feed, live = data.gov.my' }
+      minutes: { type: choice, options: ['5', '10', '30', '60'], default: '10', description: 'How long to run (live only)' }
+permissions: { contents: read }
+concurrency: { group: ingest, cancel-in-progress: false }
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    environment: live-feed # holds the key; only main may use it
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/ingest.js --live "--minutes=$MINUTES" $REPLAY
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MINUTES: ${{ inputs.minutes }}
+          REPLAY: ${{ inputs.mode == 'replay' && '--replay' || '' }}

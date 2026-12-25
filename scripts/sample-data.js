@@ -6,7 +6,11 @@ export function sampleData(now = Date.now()) {
   const ago = (min) => Timestamp.fromMillis(now - min * 60000)
   const malaysia = (min = 0) => new Date(now + 8 * 3600000 + min * 60000).toISOString()
   const day = malaysia().slice(0, 10).replaceAll('-', '')
-  const time = (min) => malaysia(min).slice(11, 19)
+  // Timetable style: a trip that runs past midnight continues as 24:05, not 00:05.
+  const time = (min, tripStart) => {
+    const [date, clock] = malaysia(min).split('T')
+    return (date === malaysia(tripStart).slice(0, 10) ? clock.slice(0, 2) : 24 + Number(clock.slice(0, 2))) + clock.slice(2, 8)
+  }
   const out = {}
 
   const stops = [['SAMPLE_S1', 'Sample LRT Station', 3.114, 101.661], ['SAMPLE_S2', 'Sample Campus Gate', 3.118, 101.656], ['SAMPLE_S3', 'Sample Faculty Stop', 3.122, 101.653]]
@@ -21,7 +25,7 @@ export function sampleData(now = Date.now()) {
     stops.forEach(([ST_StopID, ST_StopName, ST_StopLat, ST_StopLon], i) => {
       out[`f1_trips/${TRP_ID}/stopTimes/${i + 1}`] = {
         TRP_ID, ST_Sequence: i + 1, ST_StopID, ST_StopName, ST_StopLat, ST_StopLon,
-        ST_ArrivalTime: time(start + i * 7), ST_DepartureTime: time(start + i * 7 + 1),
+        ST_ArrivalTime: time(start + i * 7, start), ST_DepartureTime: time(start + i * 7 + 1, start),
       }
     })
   }
